@@ -80,7 +80,12 @@ export default function RegistrationFeesPage() {
         settingsResponse.data.success &&
         settingsResponse.data.settings.fees
       ) {
-        setFeeSettings(settingsResponse.data.settings.fees);
+        const apiSettings = settingsResponse.data.settings.fees;
+        setFeeSettings({
+          farmerRegistrationFee: apiSettings.registrationFee || 300,
+          registrationFeeEnabled: apiSettings.registrationFeeEnabled !== false,
+          gracePeriodDays: apiSettings.gracePeriodDays || 7,
+        });
       }
 
       // Fetch unpaid farmers
