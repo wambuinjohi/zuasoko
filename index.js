@@ -250,6 +250,8 @@ app.get('/api/marketplace/products', (req, res) => {
       availability: "available",
       status: "available",
       stock: 50,
+      stockQuantity: 50,
+      stock_quantity: 50,
       createdAt: new Date().toISOString()
     },
     {
