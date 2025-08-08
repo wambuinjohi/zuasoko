@@ -110,7 +110,7 @@ export default function CustomerDashboard() {
             paymentMethod: "M-PESA",
             status: "DELIVERED",
             deliveryAddress: "123 Main Street, Nairobi",
-            deliveryPhone: "+254712345678",
+            deliveryPhone: "+254700000000",
             orderDate: new Date(Date.now() - 86400000).toISOString(),
             estimatedDelivery: new Date(Date.now() - 43200000).toISOString(),
             notes: "Please deliver in the morning",
