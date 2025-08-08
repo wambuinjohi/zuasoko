@@ -43,25 +43,15 @@ function writeLog(level, category, message, data = null) {
   
   console.log(`${color}[${timestamp}] [${level}] [${category}]${reset} ${message}`, data ? data : '');
 
-  // Write to file
+  // Write all events to event_log.txt
   const logLine = JSON.stringify(logEntry) + '\n';
-  const logFile = path.join(logsDir, `zuasoko-${new Date().toISOString().split('T')[0]}.log`);
-  
+  const logFile = path.join(__dirname, 'event_log.txt');
+
   fs.appendFile(logFile, logLine, (err) => {
     if (err) {
-      console.error('Failed to write to log file:', err);
+      console.error('Failed to write to event log file:', err);
     }
   });
-
-  // Also write errors to separate error log
-  if (level === 'ERROR' || level === 'FATAL') {
-    const errorFile = path.join(logsDir, `zuasoko-errors-${new Date().toISOString().split('T')[0]}.log`);
-    fs.appendFile(errorFile, logLine, (err) => {
-      if (err) {
-        console.error('Failed to write to error log file:', err);
-      }
-    });
-  }
 }
 
 // Middleware
