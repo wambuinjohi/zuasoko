@@ -38,39 +38,10 @@ export default function DriverDashboard() {
 
       // If 404, provide fallback demo data until backend is deployed
       if (error.response?.status === 404) {
-        console.log("🚛 Using fallback demo assignments (endpoint not found)");
-        const demoAssignments = [
-          {
-            id: "assign_1",
-            consignmentId: "cons_1",
-            title: "Organic Tomatoes Delivery",
-            farmerName: "Jane Wanjiku",
-            farmerPhone: "+254712345678",
-            pickupLocation: "Nakuru, Rift Valley",
-            deliveryLocation: "Nairobi Central Market",
-            quantity: "100 kg",
-            status: "DRIVER_ASSIGNED",
-            estimatedValue: 13000,
-            distance: "180 km",
-            estimatedTime: "3 hours",
-          },
-          {
-            id: "assign_2",
-            consignmentId: "cons_2",
-            title: "Fresh Spinach Delivery",
-            farmerName: "Peter Kamau",
-            farmerPhone: "+254723456789",
-            pickupLocation: "Kiambu, Central Kenya",
-            deliveryLocation: "Westlands Market",
-            quantity: "50 bunches",
-            status: "IN_TRANSIT",
-            estimatedValue: 2500,
-            distance: "45 km",
-            estimatedTime: "1.5 hours",
-          },
-        ];
-        setDeliveries(demoAssignments);
-                toast.success("Using demo data - backend deployment needed");
+        console.log("🚛 No demo assignments available (endpoint not found)");
+        // No demo data - use real API data only
+        setDeliveries([]);
+        toast.info("No assignments available - awaiting backend deployment");
       } else {
         toast.error("Failed to fetch assignments");
       }
