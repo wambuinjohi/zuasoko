@@ -71,16 +71,16 @@ api.interceptors.response.use(
   },
   (error) => {
     const duration = Date.now() - (error.config as any)?.metadata?.startTime;
-    
-    // Comprehensive error logging
-    const errorDetails = {
+
+    // Use error utilities for proper serialization
+    const errorInfo = serializeError(error);
+    const logMessage = getLogErrorMessage(error, `${error.config?.method?.toUpperCase() || 'UNKNOWN'} ${error.config?.url || ''} failed`);
+
+    // Additional context for API errors
+    const errorContext = {
+      duration,
       url: error.config?.url,
       method: error.config?.method?.toUpperCase(),
-      status: error.response?.status,
-      statusText: error.response?.statusText,
-      message: error.message,
-      responseData: error.response?.data,
-      duration,
       isNetworkError: !error.response,
       isTimeout: error.code === 'ECONNABORTED',
       baseURL: error.config?.baseURL,
@@ -90,11 +90,10 @@ api.interceptors.response.use(
       } : null
     };
 
-    logger.logApiError(
-      error.config?.method?.toUpperCase() || 'UNKNOWN',
-      error.config?.url || '',
-      errorDetails
-    );
+    logger.error('API_ERROR', logMessage, {
+      ...errorContext,
+      errorDetails: errorInfo
+    }, error);
 
     // Additional error categorization
     if (error.response?.status === 401) {
