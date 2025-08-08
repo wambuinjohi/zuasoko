@@ -1,9 +1,6 @@
 -- Zuasoko Database Migration SQL
 -- This file contains the complete database schema for the Zuasoko platform
 
--- Enable UUID extension
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
 -- Create enums
 CREATE TYPE "UserRole" AS ENUM ('FARMER', 'CUSTOMER', 'DRIVER', 'FARMER_AGENT', 'ADMIN');
 CREATE TYPE "DriverStatus" AS ENUM ('PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED');
@@ -13,7 +10,7 @@ CREATE TYPE "PaymentStatus" AS ENUM ('PENDING', 'COMPLETED', 'FAILED', 'REFUNDED
 
 -- Users table
 CREATE TABLE "users" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
+    "id" SERIAL PRIMARY KEY,
     "email" TEXT,
     "phone" TEXT NOT NULL,
     "password" TEXT NOT NULL,
@@ -22,15 +19,13 @@ CREATE TABLE "users" (
     "lastName" TEXT NOT NULL,
     "status" "AccountStatus" NOT NULL DEFAULT 'PENDING_PAYMENT',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "users_pkey" PRIMARY KEY ("id")
+    "updatedAt" TIMESTAMP(3) NOT NULL
 );
 
 -- Farmers table
 CREATE TABLE "farmers" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "userId" UUID NOT NULL,
+    "id" SERIAL PRIMARY KEY,
+    "userId" INTEGER NOT NULL,
     "farmName" TEXT,
     "county" TEXT NOT NULL,
     "subCounty" TEXT,
@@ -40,31 +35,27 @@ CREATE TABLE "farmers" (
     "longitude" DOUBLE PRECISION,
     "subscriptionPaid" BOOLEAN NOT NULL DEFAULT false,
     "subscriptionDate" TIMESTAMP(3),
-    "farmerAgentId" UUID,
+    "farmerAgentId" INTEGER,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "farmers_pkey" PRIMARY KEY ("id")
+    "updatedAt" TIMESTAMP(3) NOT NULL
 );
 
 -- Customers table
 CREATE TABLE "customers" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "userId" UUID NOT NULL,
+    "id" SERIAL PRIMARY KEY,
+    "userId" INTEGER NOT NULL,
     "county" TEXT,
     "latitude" DOUBLE PRECISION,
     "longitude" DOUBLE PRECISION,
     "loyaltyPoints" INTEGER NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "customers_pkey" PRIMARY KEY ("id")
+    "updatedAt" TIMESTAMP(3) NOT NULL
 );
 
 -- Drivers table
 CREATE TABLE "drivers" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "userId" UUID NOT NULL,
+    "id" SERIAL PRIMARY KEY,
+    "userId" INTEGER NOT NULL,
     "licenseNumber" TEXT NOT NULL,
     "vehicleType" TEXT NOT NULL,
     "vehicleRegNo" TEXT NOT NULL,
@@ -78,41 +69,35 @@ CREATE TABLE "drivers" (
     "totalDeliveries" INTEGER NOT NULL DEFAULT 0,
     "rating" DOUBLE PRECISION,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "drivers_pkey" PRIMARY KEY ("id")
+    "updatedAt" TIMESTAMP(3) NOT NULL
 );
 
 -- Farmer Agents table
 CREATE TABLE "farmer_agents" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "userId" UUID NOT NULL,
+    "id" SERIAL PRIMARY KEY,
+    "userId" INTEGER NOT NULL,
     "assignedCounty" TEXT NOT NULL,
     "onboardingQuota" INTEGER NOT NULL DEFAULT 50,
     "farmersOnboarded" INTEGER NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "farmer_agents_pkey" PRIMARY KEY ("id")
+    "updatedAt" TIMESTAMP(3) NOT NULL
 );
 
 -- Admins table
 CREATE TABLE "admins" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "userId" UUID NOT NULL,
+    "id" SERIAL PRIMARY KEY,
+    "userId" INTEGER NOT NULL,
     "canApproveDrivers" BOOLEAN NOT NULL DEFAULT true,
     "canManageUsers" BOOLEAN NOT NULL DEFAULT true,
     "canViewAnalytics" BOOLEAN NOT NULL DEFAULT true,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "admins_pkey" PRIMARY KEY ("id")
+    "updatedAt" TIMESTAMP(3) NOT NULL
 );
 
 -- Produce table
 CREATE TABLE "produce" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "farmerId" UUID NOT NULL,
+    "id" SERIAL PRIMARY KEY,
+    "farmerId" INTEGER NOT NULL,
     "name" TEXT NOT NULL,
     "category" TEXT NOT NULL,
     "quantity" DOUBLE PRECISION NOT NULL,
@@ -132,16 +117,14 @@ CREATE TABLE "produce" (
     "latitude" DOUBLE PRECISION,
     "longitude" DOUBLE PRECISION,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "produce_pkey" PRIMARY KEY ("id")
+    "updatedAt" TIMESTAMP(3) NOT NULL
 );
 
 -- Orders table
 CREATE TABLE "orders" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "customerId" UUID NOT NULL,
-    "farmerId" UUID,
+    "id" SERIAL PRIMARY KEY,
+    "customerId" INTEGER NOT NULL,
+    "farmerId" INTEGER,
     "totalAmount" DOUBLE PRECISION NOT NULL,
     "status" "OrderStatus" NOT NULL DEFAULT 'PENDING',
     "deliveryAddress" TEXT NOT NULL,
@@ -149,29 +132,25 @@ CREATE TABLE "orders" (
     "deliveryLng" DOUBLE PRECISION,
     "deliveryDate" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "orders_pkey" PRIMARY KEY ("id")
+    "updatedAt" TIMESTAMP(3) NOT NULL
 );
 
 -- Order Items table
 CREATE TABLE "order_items" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "orderId" UUID NOT NULL,
-    "produceId" UUID NOT NULL,
+    "id" SERIAL PRIMARY KEY,
+    "orderId" INTEGER NOT NULL,
+    "produceId" INTEGER NOT NULL,
     "quantity" DOUBLE PRECISION NOT NULL,
     "pricePerUnit" DOUBLE PRECISION NOT NULL,
     "totalPrice" DOUBLE PRECISION NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "order_items_pkey" PRIMARY KEY ("id")
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Payments table
 CREATE TABLE "payments" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "userId" UUID NOT NULL,
-    "orderId" UUID,
+    "id" SERIAL PRIMARY KEY,
+    "userId" INTEGER NOT NULL,
+    "orderId" INTEGER,
     "amount" DOUBLE PRECISION NOT NULL,
     "currency" TEXT NOT NULL DEFAULT 'KES',
     "paymentMethod" TEXT NOT NULL,
@@ -181,16 +160,14 @@ CREATE TABLE "payments" (
     "externalRef" TEXT,
     "purpose" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "payments_pkey" PRIMARY KEY ("id")
+    "updatedAt" TIMESTAMP(3) NOT NULL
 );
 
 -- Deliveries table
 CREATE TABLE "deliveries" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "orderId" UUID NOT NULL,
-    "driverId" UUID,
+    "id" SERIAL PRIMARY KEY,
+    "orderId" INTEGER NOT NULL,
+    "driverId" INTEGER,
     "pickupAddress" TEXT NOT NULL,
     "pickupLat" DOUBLE PRECISION NOT NULL,
     "pickupLng" DOUBLE PRECISION NOT NULL,
@@ -204,53 +181,45 @@ CREATE TABLE "deliveries" (
     "isPickedUp" BOOLEAN NOT NULL DEFAULT false,
     "isDelivered" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "deliveries_pkey" PRIMARY KEY ("id")
+    "updatedAt" TIMESTAMP(3) NOT NULL
 );
 
 -- Reviews table
 CREATE TABLE "reviews" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "customerId" UUID NOT NULL,
-    "orderId" UUID NOT NULL,
+    "id" SERIAL PRIMARY KEY,
+    "customerId" INTEGER NOT NULL,
+    "orderId" INTEGER NOT NULL,
     "rating" INTEGER NOT NULL,
     "comment" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "reviews_pkey" PRIMARY KEY ("id")
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Notifications table
 CREATE TABLE "notifications" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "userId" UUID NOT NULL,
+    "id" SERIAL PRIMARY KEY,
+    "userId" INTEGER NOT NULL,
     "title" TEXT NOT NULL,
     "message" TEXT NOT NULL,
     "type" TEXT NOT NULL,
     "isRead" BOOLEAN NOT NULL DEFAULT false,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "notifications_pkey" PRIMARY KEY ("id")
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Weather Alerts table
 CREATE TABLE "weather_alerts" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
+    "id" SERIAL PRIMARY KEY,
     "county" TEXT NOT NULL,
     "alertType" TEXT NOT NULL,
     "severity" TEXT NOT NULL,
     "message" TEXT NOT NULL,
     "startDate" TIMESTAMP(3) NOT NULL,
     "endDate" TIMESTAMP(3),
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "weather_alerts_pkey" PRIMARY KEY ("id")
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Market Prices table
 CREATE TABLE "market_prices" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
+    "id" SERIAL PRIMARY KEY,
     "produce" TEXT NOT NULL,
     "county" TEXT NOT NULL,
     "avgPrice" DOUBLE PRECISION NOT NULL,
@@ -259,51 +228,43 @@ CREATE TABLE "market_prices" (
     "currency" TEXT NOT NULL DEFAULT 'KES',
     "marketName" TEXT,
     "reportDate" TIMESTAMP(3) NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "market_prices_pkey" PRIMARY KEY ("id")
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Carts table
 CREATE TABLE "carts" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "customerId" UUID NOT NULL,
+    "id" SERIAL PRIMARY KEY,
+    "customerId" INTEGER NOT NULL,
     "totalItems" INTEGER NOT NULL DEFAULT 0,
     "totalAmount" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "carts_pkey" PRIMARY KEY ("id")
+    "updatedAt" TIMESTAMP(3) NOT NULL
 );
 
 -- Cart Items table
 CREATE TABLE "cart_items" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "cartId" UUID NOT NULL,
-    "produceId" UUID NOT NULL,
+    "id" SERIAL PRIMARY KEY,
+    "cartId" INTEGER NOT NULL,
+    "produceId" INTEGER NOT NULL,
     "quantity" DOUBLE PRECISION NOT NULL,
     "pricePerUnit" DOUBLE PRECISION NOT NULL,
     "totalPrice" DOUBLE PRECISION NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "cart_items_pkey" PRIMARY KEY ("id")
+    "updatedAt" TIMESTAMP(3) NOT NULL
 );
 
 -- Wishlists table
 CREATE TABLE "wishlists" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "customerId" UUID NOT NULL,
-    "produceId" UUID NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "wishlists_pkey" PRIMARY KEY ("id")
+    "id" SERIAL PRIMARY KEY,
+    "customerId" INTEGER NOT NULL,
+    "produceId" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Inventory table
 CREATE TABLE "inventory" (
-    "id" UUID NOT NULL DEFAULT uuid_generate_v4(),
-    "produceId" UUID NOT NULL,
+    "id" SERIAL PRIMARY KEY,
+    "produceId" INTEGER NOT NULL,
     "currentStock" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "reservedStock" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "availableStock" DOUBLE PRECISION NOT NULL DEFAULT 0,
@@ -312,9 +273,7 @@ CREATE TABLE "inventory" (
     "lastRestocked" TIMESTAMP(3),
     "lastSold" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "inventory_pkey" PRIMARY KEY ("id")
+    "updatedAt" TIMESTAMP(3) NOT NULL
 );
 
 -- Create unique indexes
