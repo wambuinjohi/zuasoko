@@ -703,6 +703,37 @@ app.get('/api/orders', (req, res) => {
   });
 });
 
+// Profile management endpoints
+app.get('/api/profile', (req, res) => {
+  writeLog('INFO', 'API_PROFILE_GET', 'Profile requested');
+
+  // Return user profile (would get from token in production)
+  res.json({
+    success: true,
+    profile: {
+      id: 'admin-1',
+      firstName: 'Admin',
+      lastName: 'User',
+      email: 'admin@zuasoko.com',
+      phone: '+254722241745',
+      county: 'Nairobi'
+    }
+  });
+});
+
+app.put('/api/profile', (req, res) => {
+  writeLog('INFO', 'API_PROFILE_UPDATE', 'Profile update requested', {
+    fields: Object.keys(req.body || {})
+  });
+
+  // Update user profile (would save to database in production)
+  res.json({
+    success: true,
+    message: 'Profile updated successfully',
+    profile: req.body
+  });
+});
+
 // Payments API endpoints
 app.post('/api/payments/stk-push', (req, res) => {
   const { phone, amount, orderId } = req.body;
