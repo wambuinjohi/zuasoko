@@ -222,24 +222,33 @@ app.get('/api/marketplace/products', (req, res) => {
     userAgent: req.get('User-Agent')
   });
 
-  // Return exactly 2 products for production
+  // Return exactly 2 products for production with correct data structure
   const products = [
     {
       id: "prod-001",
       name: "Fresh Tomatoes",
       description: "Organic red tomatoes, freshly harvested",
       price: 120,
+      pricePerUnit: 120,
+      price_per_unit: 120,
       unit: "kg",
       category: "Vegetables",
       subcategory: "Leafy Greens",
+      farmer_name: "Admin Farm",
+      farmer_county: "Nairobi",
       farmer: {
         id: "admin-1",
         name: "Admin Farm",
         phone: "+254722241745",
-        location: "Nairobi"
+        location: "Nairobi",
+        user: {
+          firstName: "Admin",
+          lastName: "Farm"
+        }
       },
       images: [],
       availability: "available",
+      status: "available",
       stock: 50,
       createdAt: new Date().toISOString()
     },
@@ -248,17 +257,26 @@ app.get('/api/marketplace/products', (req, res) => {
       name: "Sweet Potatoes",
       description: "Orange sweet potatoes, high quality",
       price: 80,
+      pricePerUnit: 80,
+      price_per_unit: 80,
       unit: "kg",
       category: "Vegetables",
       subcategory: "Root Vegetables",
+      farmer_name: "Admin Farm",
+      farmer_county: "Nairobi",
       farmer: {
         id: "admin-1",
         name: "Admin Farm",
         phone: "+254722241745",
-        location: "Nairobi"
+        location: "Nairobi",
+        user: {
+          firstName: "Admin",
+          lastName: "Farm"
+        }
       },
       images: [],
       availability: "available",
+      status: "available",
       stock: 100,
       createdAt: new Date().toISOString()
     }
