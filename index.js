@@ -256,7 +256,7 @@ app.get('/api/marketplace/counties', (req, res) => {
 });
 
 // Admin API endpoints
-app.get('/admin/users', (req, res) => {
+app.get('/api/admin/users', (req, res) => {
   writeLog('INFO', 'API_ADMIN_USERS', 'Admin users requested');
   res.json({
     users: [],
@@ -265,7 +265,7 @@ app.get('/admin/users', (req, res) => {
   });
 });
 
-app.post('/admin/users/:userId/approve', (req, res) => {
+app.post('/api/admin/users/:userId/approve', (req, res) => {
   writeLog('INFO', 'API_ADMIN_APPROVE', 'User approval requested', {
     userId: req.params.userId
   });
@@ -275,7 +275,7 @@ app.post('/admin/users/:userId/approve', (req, res) => {
   });
 });
 
-app.get('/admin/analytics/stats', (req, res) => {
+app.get('/api/admin/analytics/stats', (req, res) => {
   writeLog('INFO', 'API_ADMIN_ANALYTICS', 'Analytics stats requested');
   res.json({
     stats: {
@@ -288,7 +288,7 @@ app.get('/admin/analytics/stats', (req, res) => {
   });
 });
 
-app.get('/admin/activity', (req, res) => {
+app.get('/api/admin/activity', (req, res) => {
   writeLog('INFO', 'API_ADMIN_ACTIVITY', 'Admin activity requested');
   res.json({
     activities: [],
