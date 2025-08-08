@@ -410,13 +410,13 @@ export default function UserManagementPage() {
                         <div className="relative">
                           <button
                             onClick={() => toggleDropdown(user.id)}
-                            className="text-gray-400 hover:text-gray-600 p-1 rounded-full hover:bg-gray-100"
+                            className="dropdown-button text-gray-400 hover:text-gray-600 p-1 rounded-full hover:bg-gray-100"
                           >
                             <MoreVertical className="w-4 h-4" />
                           </button>
 
                           {activeDropdown === user.id && (
-                            <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 border border-gray-200">
+                            <div className="dropdown-menu absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200">
                               <button
                                 onClick={() => handleViewUser(user)}
                                 className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
