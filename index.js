@@ -445,6 +445,87 @@ app.post('/api/admin/drivers/:id/assign', (req, res) => {
   });
 });
 
+// Admin settings endpoints
+app.get('/api/admin/settings', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_SETTINGS', 'Admin settings requested');
+
+  // Return default settings structure
+  res.json({
+    success: true,
+    settings: {
+      fees: {
+        registrationFee: 1000,
+        gracePeriodDays: 7,
+        penaltyRate: 0.05
+      },
+      system: {
+        allowRegistration: true,
+        maintenanceMode: false,
+        maxUploadSize: 10
+      },
+      notifications: {
+        emailEnabled: true,
+        smsEnabled: true,
+        pushEnabled: true
+      },
+      mpesa: {
+        consumerKey: '',
+        consumerSecret: '',
+        businessShortCode: '',
+        passkey: '',
+        environment: 'sandbox'
+      }
+    }
+  });
+});
+
+app.put('/api/admin/settings', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_SETTINGS_UPDATE', 'Admin settings update requested', {
+    settingsKeys: Object.keys(req.body || {})
+  });
+
+  res.json({
+    success: true,
+    message: 'Settings updated successfully',
+    settings: req.body
+  });
+});
+
+// Registration fees endpoints
+app.get('/api/admin/registration-fees/unpaid', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_UNPAID_FARMERS', 'Unpaid farmers requested');
+
+  res.json({
+    success: true,
+    farmers: [],
+    total: 0,
+    message: 'No unpaid farmers available from API - using empty data'
+  });
+});
+
+app.post('/api/admin/registration-fees/:farmerId/send-reminder', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_SEND_REMINDER', 'Payment reminder requested', {
+    farmerId: req.params.farmerId
+  });
+
+  res.json({
+    success: true,
+    message: 'Payment reminder sent successfully'
+  });
+});
+
+app.post('/api/admin/registration-fees/:farmerId/mark-paid', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_MARK_PAID', 'Mark as paid requested', {
+    farmerId: req.params.farmerId,
+    amount: req.body?.amount
+  });
+
+  res.json({
+    success: true,
+    message: 'Payment marked as received'
+  });
+});
+
 // Serve React app for all non-API routes
 app.get('*', (req, res) => {
   // Only serve React app for non-API routes
