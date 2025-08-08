@@ -93,96 +93,11 @@ export default function AdminDashboard() {
           throw new Error('Invalid API response format');
         }
       } catch (apiError) {
-        console.log('❌ Admin users API failed, using demo data:', apiError.response?.status);
+        console.log('❌ Admin users API failed, no demo data available');
 
-        // Comprehensive demo users data for admin dashboard
-        usersData = [
-          {
-            id: '1',
-            first_name: 'John',
-            last_name: 'Kamau',
-            email: 'john.kamau@farmer.com',
-            phone: '+254723456789',
-            role: 'FARMER',
-            county: 'Nakuru',
-            verified: true,
-            registration_fee_paid: true,
-            created_at: '2024-01-15T10:00:00Z'
-          },
-          {
-            id: '2',
-            first_name: 'Mary',
-            last_name: 'Wanjiku',
-            email: 'mary.wanjiku@farmer.com',
-            phone: '+254734567890',
-            role: 'FARMER',
-            county: 'Meru',
-            verified: true,
-            registration_fee_paid: true,
-            created_at: '2024-01-16T11:00:00Z'
-          },
-          {
-            id: '3',
-            first_name: 'Peter',
-            last_name: 'Mwangi',
-            email: 'peter.mwangi@farmer.com',
-            phone: '+254745678901',
-            role: 'FARMER',
-            county: 'Nyeri',
-            verified: false,
-            registration_fee_paid: false,
-            created_at: '2024-01-17T09:00:00Z'
-          },
-          {
-            id: '4',
-            first_name: 'Jane',
-            last_name: 'Njoki',
-            email: 'jane.njoki@farmer.com',
-            phone: '+254756789012',
-            role: 'FARMER',
-            county: 'Kiambu',
-            verified: true,
-            registration_fee_paid: true,
-            created_at: '2024-01-18T14:00:00Z'
-          },
-          {
-            id: '5',
-            first_name: 'Customer',
-            last_name: 'Demo',
-            email: 'customer@demo.com',
-            phone: '+254767890123',
-            role: 'CUSTOMER',
-            county: 'Nairobi',
-            verified: true,
-            registration_fee_paid: true,
-            created_at: '2024-01-19T16:00:00Z'
-          },
-          {
-            id: '6',
-            first_name: 'Sarah',
-            last_name: 'Kimani',
-            email: 'sarah.kimani@customer.com',
-            phone: '+254778901234',
-            role: 'CUSTOMER',
-            county: 'Nairobi',
-            verified: true,
-            registration_fee_paid: true,
-            created_at: '2024-01-20T08:00:00Z'
-          },
-          {
-            id: '7',
-            first_name: 'Driver',
-            last_name: 'Demo',
-            email: 'driver@demo.com',
-            phone: '+254789012345',
-            role: 'DRIVER',
-            county: 'Nairobi',
-            verified: true,
-            registration_fee_paid: true,
-            created_at: '2024-01-21T12:00:00Z'
-          }
-        ];
-        console.log('✅ Using comprehensive demo users data');
+        // No demo data - use real API data only
+        usersData = [];
+        console.log('✅ Using empty users data');
       }
 
       // Process users data
