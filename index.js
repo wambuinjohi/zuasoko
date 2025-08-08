@@ -688,6 +688,21 @@ app.get('/api/orders/:orderId', (req, res) => {
   });
 });
 
+app.get('/api/orders', (req, res) => {
+  writeLog('INFO', 'API_ORDERS_LIST', 'Customer orders requested', {
+    auth: req.headers.authorization ? 'present' : 'none'
+  });
+
+  // Return customer orders (this would typically filter by user ID from token)
+  // For now, return empty array since we're in production mode with only admin user
+  res.json({
+    success: true,
+    orders: [],
+    total: 0,
+    message: 'No orders found for customer'
+  });
+});
+
 // Payments API endpoints
 app.post('/api/payments/stk-push', (req, res) => {
   const { phone, amount, orderId } = req.body;
