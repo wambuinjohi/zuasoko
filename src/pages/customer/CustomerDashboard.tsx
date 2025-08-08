@@ -68,7 +68,7 @@ export default function CustomerDashboard() {
       setLoading(true);
       const token = localStorage.getItem("token");
       const response = await axios.get(
-        `${import.meta.env.VITE_API_URL}/orders`,
+        "/api/orders",
         {
           headers: { Authorization: `Bearer ${token}` },
         },
