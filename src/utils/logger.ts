@@ -50,10 +50,62 @@ export class Logger {
     // Capture unhandled promise rejections
     window.addEventListener('unhandledrejection', (event) => {
       this.error('UNHANDLED_REJECTION', 'Unhandled Promise rejection', {
-        reason: event.reason,
+        reason: this.serializeError(event.reason),
         stack: event.reason?.stack
       });
     });
+  }
+
+  private serializeError(error: any): any {
+    if (!error) return null;
+    
+    // Handle different types of errors
+    if (error instanceof Error) {
+      return {
+        name: error.name,
+        message: error.message,
+        stack: error.stack,
+        cause: error.cause
+      };
+    }
+    
+    // Handle axios errors
+    if (error.response) {
+      return {
+        message: error.message || 'API Error',
+        status: error.response.status,
+        statusText: error.response.statusText,
+        data: error.response.data,
+        url: error.config?.url,
+        method: error.config?.method
+      };
+    }
+    
+    // Handle network errors
+    if (error.request) {
+      return {
+        message: error.message || 'Network Error',
+        code: error.code,
+        url: error.config?.url,
+        method: error.config?.method
+      };
+    }
+    
+    // Handle string errors
+    if (typeof error === 'string') {
+      return { message: error };
+    }
+    
+    // Handle object errors
+    if (typeof error === 'object') {
+      try {
+        return JSON.parse(JSON.stringify(error));
+      } catch {
+        return { message: error.toString(), type: typeof error };
+      }
+    }
+    
+    return { message: String(error), type: typeof error };
   }
 
   private createLogEntry(
@@ -61,7 +113,7 @@ export class Logger {
     category: string,
     message: string,
     data?: any,
-    error?: Error
+    error?: any
   ): LogEntry {
     const userId = localStorage.getItem('userId') || 'anonymous';
     
@@ -107,15 +159,18 @@ export class Logger {
   private addToBuffer(entry: LogEntry): void {
     this.logBuffer.push(entry);
 
-    // Console output for development
+    // Console output for development - with proper serialization
     const consoleMethod = entry.level === 'ERROR' || entry.level === 'FATAL' ? 'error' :
                          entry.level === 'WARN' ? 'warn' :
                          entry.level === 'DEBUG' ? 'debug' : 'log';
 
-    console[consoleMethod](`[${entry.timestamp}] [${entry.level}] [${entry.category}] ${entry.message}`, {
-      data: entry.data,
+    // Properly format console output
+    const consoleData = {
+      ...entry.data,
       stack: entry.stack
-    });
+    };
+
+    console[consoleMethod](`[${entry.timestamp}] [${entry.level}] [${entry.category}] ${entry.message}`, consoleData);
 
     // Flush if buffer is full
     if (this.logBuffer.length >= this.maxBufferSize) {
@@ -156,7 +211,7 @@ export class Logger {
     });
   }
 
-  // Public logging methods
+  // Public logging methods with improved error handling
   public debug(category: string, message: string, data?: any): void {
     this.addToBuffer(this.createLogEntry('DEBUG', category, message, data));
   }
@@ -169,12 +224,26 @@ export class Logger {
     this.addToBuffer(this.createLogEntry('WARN', category, message, data));
   }
 
-  public error(category: string, message: string, data?: any, error?: Error): void {
-    this.addToBuffer(this.createLogEntry('ERROR', category, message, data, error));
+  public error(category: string, message: string, data?: any, error?: any): void {
+    // Serialize the error properly
+    const serializedError = error ? this.serializeError(error) : null;
+    const enhancedData = {
+      ...data,
+      errorDetails: serializedError
+    };
+    
+    this.addToBuffer(this.createLogEntry('ERROR', category, message, enhancedData, error));
   }
 
-  public fatal(category: string, message: string, data?: any, error?: Error): void {
-    this.addToBuffer(this.createLogEntry('FATAL', category, message, data, error));
+  public fatal(category: string, message: string, data?: any, error?: any): void {
+    // Serialize the error properly
+    const serializedError = error ? this.serializeError(error) : null;
+    const enhancedData = {
+      ...data,
+      errorDetails: serializedError
+    };
+    
+    this.addToBuffer(this.createLogEntry('FATAL', category, message, enhancedData, error));
   }
 
   // Specialized logging methods
@@ -198,13 +267,11 @@ export class Logger {
   }
 
   public logApiError(method: string, url: string, error: any): void {
+    const serializedError = this.serializeError(error);
     this.error('API_ERROR', `${method.toUpperCase()} ${url} failed`, {
       method,
       url,
-      status: error.response?.status,
-      statusText: error.response?.statusText,
-      errorMessage: error.message,
-      responseData: error.response?.data
+      ...serializedError
     }, error);
   }
 
@@ -252,7 +319,7 @@ export function withLogging<T>(
       return result;
     } catch (error) {
       const duration = Date.now() - startTime;
-      logger.error(category, `Failed ${operation}`, { duration }, error as Error);
+      logger.error(category, `Failed ${operation}`, { duration }, error);
       throw error;
     }
   });
