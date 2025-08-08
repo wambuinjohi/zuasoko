@@ -155,61 +155,11 @@ export default function AdminDashboard() {
           throw new Error("Invalid response format");
         }
       } catch (apiError) {
-        console.log('❌ Admin activity API failed, using demo data:', apiError.response?.status);
+        console.log('❌ Admin activity API failed, no demo data available');
 
-        // Comprehensive demo activity data for admin dashboard
-        activitiesData = [
-          {
-            id: 1,
-            type: "user_registration",
-            description: "New farmer registered: John Kamau from Nakuru",
-            timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
-            status: "completed"
-          },
-          {
-            id: 2,
-            type: "consignment_submitted",
-            description: "New consignment submitted: Fresh Organic Tomatoes (500kg)",
-            timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), // 3 hours ago
-            status: "pending"
-          },
-          {
-            id: 3,
-            type: "order_placed",
-            description: "Order #ZUA001234 placed for KSh 2,500 by Customer Demo",
-            timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), // 4 hours ago
-            status: "processing"
-          },
-          {
-            id: 4,
-            type: "payment_received",
-            description: "Payment of KSh 15,000 received for order #ZUA001230",
-            timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), // 5 hours ago
-            status: "completed"
-          },
-          {
-            id: 5,
-            type: "product_updated",
-            description: "Stock updated for Sweet Orange Potatoes (+200kg)",
-            timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(), // 6 hours ago
-            status: "completed"
-          },
-          {
-            id: 6,
-            type: "user_verified",
-            description: "Farmer Mary Wanjiku verification approved",
-            timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(), // 8 hours ago
-            status: "completed"
-          },
-          {
-            id: 7,
-            type: "withdrawal_request",
-            description: "Withdrawal request: KSh 12,000 by John Kamau",
-            timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(), // 12 hours ago
-            status: "processing"
-          }
-        ];
-        console.log('✅ Using comprehensive demo activity data');
+        // No demo data - use real API data only
+        activitiesData = [];
+        console.log('✅ Using empty activity data');
       }
 
       // Process activities data
