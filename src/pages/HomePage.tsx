@@ -167,42 +167,21 @@ export default function HomePage() {
                 {showDemoCredentials && (
                   <div className="mt-4 p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
                     <h3 className="text-sm font-semibold text-gray-900 mb-3 text-center">
-                      Demo Account Access
+                      Admin Access
                     </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {demoAccounts.map((account, index) => (
-                        <div
-                          key={index}
-                          className={`p-3 rounded-lg border ${account.color} text-xs`}
-                        >
-                          <div className="flex items-center gap-2 mb-1">
-                            {account.icon}
-                            <span className="font-semibold">
-                              {account.role}
-                            </span>
-                          </div>
-                          <div className="font-mono text-xs mb-1">
-                            {account.phone}
-                          </div>
-                          <div className="text-xs opacity-80">
-                            {account.description}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="text-center mt-3 text-xs text-gray-600">
-                      Password for all accounts:{" "}
-                      <span className="font-mono font-semibold">
-                        password123
-                      </span>
-                    </div>
-                    <div className="text-center mt-2">
+                    <div className="text-center">
+                      <div className="text-xs text-gray-600 mb-2">
+                        Admin Phone: <span className="font-mono font-semibold">+254722241745</span>
+                      </div>
+                      <div className="text-xs text-gray-600 mb-3">
+                        Password: <span className="font-mono font-semibold">password123</span>
+                      </div>
                       <Link
                         to="/login"
                         className="inline-flex items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium"
                       >
                         <Shield className="w-3 h-3" />
-                        Login to any demo account
+                        Login to admin account
                       </Link>
                     </div>
                   </div>
