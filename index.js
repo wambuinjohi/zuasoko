@@ -222,16 +222,57 @@ app.get('/api/marketplace/products', (req, res) => {
     userAgent: req.get('User-Agent')
   });
 
-  // Return empty array to force frontend to use its own data
+  // Return exactly 2 products for production
+  const products = [
+    {
+      id: "prod-001",
+      name: "Fresh Tomatoes",
+      description: "Organic red tomatoes, freshly harvested",
+      price: 120,
+      unit: "kg",
+      category: "Vegetables",
+      subcategory: "Leafy Greens",
+      farmer: {
+        id: "admin-1",
+        name: "Admin Farm",
+        phone: "+254722241745",
+        location: "Nairobi"
+      },
+      images: [],
+      availability: "available",
+      stock: 50,
+      createdAt: new Date().toISOString()
+    },
+    {
+      id: "prod-002",
+      name: "Sweet Potatoes",
+      description: "Orange sweet potatoes, high quality",
+      price: 80,
+      unit: "kg",
+      category: "Vegetables",
+      subcategory: "Root Vegetables",
+      farmer: {
+        id: "admin-1",
+        name: "Admin Farm",
+        phone: "+254722241745",
+        location: "Nairobi"
+      },
+      images: [],
+      availability: "available",
+      stock: 100,
+      createdAt: new Date().toISOString()
+    }
+  ];
+
   res.json({
-    products: [],
+    products: products,
     pagination: {
       page: 1,
       limit: 12,
-      total: 0,
-      totalPages: 0
+      total: 2,
+      totalPages: 1
     },
-    message: 'No products available from API - frontend should use fallback data'
+    message: 'Production marketplace with 2 sample products'
   });
 });
 
