@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { apiService } from "../../services/api";
 import { logger } from "../../utils/logger";
+import { serializeError, getUserErrorMessage, getLogErrorMessage } from "../../utils/errorUtils";
 import {
   Search,
   Filter,
