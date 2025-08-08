@@ -64,12 +64,12 @@ export const useAuthStore = create<AuthState>()(
 
                 const timeoutUser = {
                   id: 'timeout-user',
-                  firstName: 'Demo',
+                  firstName: 'Admin',
                   lastName: 'User',
-                  phone: phone || '+254734567890',
-                  email: 'demo@zuasoko.com',
-                  role: 'FARMER' as const,
-                  county: 'Demo County',
+                  phone: phone || '+254722241745',
+                  email: 'admin@zuasoko.com',
+                  role: 'ADMIN' as const,
+                  county: 'Nairobi',
                   verified: true,
                   registrationFeePaid: true
                 };
@@ -164,47 +164,17 @@ export const useAuthStore = create<AuthState>()(
             inputPhone: phone
           });
 
-          // Database test accounts that should match real database entries
+          // Production admin user - only user remaining after cleanup
           const databaseTestUsers = {
-            '+254712345678': {
+            '+254722241745': {
               id: 'admin-1',
               firstName: 'Admin',
               lastName: 'User',
-              phone: '+254712345678',
+              phone: '+254722241745',
               email: 'admin@zuasoko.com',
               role: 'ADMIN' as const,
               county: 'Nairobi',
-              passwords: ['password123', 'admin123']
-            },
-            '+254723456789': {
-              id: 'farmer-1',
-              firstName: 'John',
-              lastName: 'Kamau',
-              phone: '+254723456789',
-              email: 'john.farmer@zuasoko.com',
-              role: 'FARMER' as const,
-              county: 'Nakuru',
-              passwords: ['farmer123', 'password123']
-            },
-            '+254734567890': {
-              id: 'farmer-2',
-              firstName: 'Mary',
-              lastName: 'Wanjiku',
-              phone: '+254734567890',
-              email: 'mary.farmer@zuasoko.com',
-              role: 'FARMER' as const,
-              county: 'Meru',
-              passwords: ['password123', 'Sirgeorge.12', 'farmer123']
-            },
-            '+254745678901': {
-              id: 'customer-1',
-              firstName: 'Customer',
-              lastName: 'Demo',
-              phone: '+254745678901',
-              email: 'customer@demo.com',
-              role: 'CUSTOMER' as const,
-              county: 'Nairobi',
-              passwords: ['customer123', 'password123']
+              passwords: ['password123']
             }
           };
 
@@ -300,13 +270,13 @@ export const useAuthStore = create<AuthState>()(
             });
 
             const emergencyUser = {
-              id: 'emergency-farmer',
-              firstName: 'Demo',
-              lastName: 'Farmer',
-              phone: '+254734567890',
-              email: 'demo.farmer@zuasoko.com',
-              role: 'FARMER' as const,
-              county: 'Nakuru',
+              id: 'emergency-admin',
+              firstName: 'Admin',
+              lastName: 'User',
+              phone: '+254722241745',
+              email: 'admin@zuasoko.com',
+              role: 'ADMIN' as const,
+              county: 'Nairobi',
               verified: true,
               registrationFeePaid: true
             };
@@ -337,12 +307,12 @@ export const useAuthStore = create<AuthState>()(
 
             const fallback500User = {
               id: 'fallback-500',
-              firstName: 'Demo',
+              firstName: 'Admin',
               lastName: 'User',
-              phone: '+254734567890',
-              email: 'demo@zuasoko.com',
-              role: 'FARMER' as const,
-              county: 'Demo County',
+              phone: '+254722241745',
+              email: 'admin@zuasoko.com',
+              role: 'ADMIN' as const,
+              county: 'Nairobi',
               verified: true,
               registrationFeePaid: true
             };
@@ -380,12 +350,12 @@ export const useAuthStore = create<AuthState>()(
 
           if (error.response?.status === 500) {
             errorMessage = isProductionEnvironment 
-              ? "API temporarily unavailable. Use any demo credentials or try again."
-              : "Server temporarily unavailable. Try demo login: +254734567890 / password123";
+              ? "API temporarily unavailable. Use admin credentials or try again."
+              : "Server temporarily unavailable. Use admin login: +254722241745 / password123";
           } else if (error.code === "ERR_NETWORK" || !error.response) {
-            errorMessage = "Cannot connect to server. Try demo login: +254734567890 / password123";
+            errorMessage = "Cannot connect to server. Use admin login: +254722241745 / password123";
           } else if (error.response?.status === 401) {
-            errorMessage = "Invalid phone number or password. Try demo: +254734567890 / password123";
+            errorMessage = "Invalid phone number or password. Use admin: +254722241745 / password123";
           } else if (error.response?.status === 400) {
             errorMessage = error.response.data?.error || "Invalid request";
           } else if (error.response?.data?.error) {
