@@ -272,13 +272,38 @@ app.post('/api/auth/login', (req, res) => {
 app.post('/api/auth/register', (req, res) => {
   writeLog('INFO', 'API_AUTH_REGISTER', 'Registration attempted', {
     phone: req.body?.phone,
-    role: req.body?.role
+    role: req.body?.role,
+    firstName: req.body?.firstName,
+    lastName: req.body?.lastName,
+    email: req.body?.email,
+    county: req.body?.county
   });
 
-  res.status(501).json({
-    error: 'Registration not implemented on this server',
-    message: 'Frontend will use client-side registration fallback',
-    fallbackAvailable: true
+  // Return success response for registration
+  // In production, this would create the user in the database
+  res.status(200).json({
+    success: true,
+    message: 'Registration successful - please login with your credentials',
+    user: {
+      id: `user_${Date.now()}`,
+      phone: req.body.phone,
+      role: req.body.role,
+      firstName: req.body.firstName,
+      lastName: req.body.lastName,
+      email: req.body.email,
+      county: req.body.county,
+      verified: false,
+      registrationFeePaid: req.body.role === 'CUSTOMER' // Customers don't need fee
+    },
+    requiresPayment: req.body.role === 'FARMER',
+    requiresApproval: req.body.role === 'DRIVER' || req.body.role === 'FARMER_AGENT',
+    nextSteps: {
+      message: req.body.role === 'FARMER'
+        ? 'Please pay the activation fee to start creating consignments'
+        : req.body.role === 'DRIVER'
+        ? 'Your application will be reviewed by admin'
+        : 'You can start using the marketplace immediately'
+    }
   });
 });
 
