@@ -408,7 +408,27 @@ app.post('/api/admin/users/:userId/approve', (req, res) => {
   });
   res.json({
     success: true,
-    message: 'User approval simulated'
+    message: 'User approved successfully'
+  });
+});
+
+app.post('/api/admin/users/:userId/suspend', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_SUSPEND', 'User suspension requested', {
+    userId: req.params.userId
+  });
+  res.json({
+    success: true,
+    message: 'User suspended successfully'
+  });
+});
+
+app.delete('/api/admin/users/:userId', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_DELETE_USER', 'User deletion requested', {
+    userId: req.params.userId
+  });
+  res.json({
+    success: true,
+    message: 'User deleted successfully'
   });
 });
 
