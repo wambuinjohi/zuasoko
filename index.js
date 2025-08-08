@@ -695,12 +695,7 @@ app.get('/api/orders', (req, res) => {
 
   // Return customer orders (this would typically filter by user ID from token)
   // For now, return empty array since we're in production mode with only admin user
-  res.json({
-    success: true,
-    orders: [],
-    total: 0,
-    message: 'No orders found for customer'
-  });
+  res.json([]);
 });
 
 // Profile management endpoints
