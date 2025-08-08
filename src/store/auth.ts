@@ -396,8 +396,7 @@ export const useAuthStore = create<AuthState>()(
             errorMessage = error.message;
           }
 
-          logger.error('AUTH_LOGIN', 'Final login failure', {
-            errorMessage,
+          logger.error('AUTH_LOGIN', `Final login failure: ${errorMessage}`, {
             duration: Date.now() - startTime
           });
           
