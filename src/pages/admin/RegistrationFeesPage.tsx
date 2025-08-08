@@ -71,7 +71,7 @@ export default function RegistrationFeesPage() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      console.log("💰 Fetching unpaid farmers data");
+      // Fetching unpaid farmers data
 
       // Fetch settings first
       const settingsResponse = await apiService.get("/admin/settings");
@@ -108,7 +108,7 @@ export default function RegistrationFeesPage() {
 
         setStats({ totalUnpaid, withinGracePeriod, overdue, totalOutstanding });
 
-        console.log("✅ Unpaid farmers loaded:", farmersData);
+        // Unpaid farmers data loaded
       }
     } catch (error) {
       console.error("❌ Error fetching unpaid farmers:", error);
@@ -149,7 +149,7 @@ export default function RegistrationFeesPage() {
 
   const handleSTKPush = async (farmer: UnpaidFarmer) => {
     try {
-      console.log(`💳 Initiating STK push for farmer ${farmer.id}`);
+      // Initiating STK push
 
       const response = await apiService.post("/admin/registration-fees/stk-push", {
         farmer_id: farmer.id,
