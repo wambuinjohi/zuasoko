@@ -173,6 +173,71 @@ export default function UserManagementPage() {
     }
   };
 
+  // User action functions
+  const handleViewUser = (user: User) => {
+    setSelectedUser(user);
+    setShowUserModal(true);
+    setActiveDropdown(null);
+  };
+
+  const handleApproveUser = async (user: User) => {
+    try {
+      await apiService.post(`/admin/users/${user.id}/approve`);
+      toast.success(`${user.firstName} ${user.lastName} has been approved`);
+      fetchUsers(); // Refresh the list
+    } catch (error) {
+      toast.error('Failed to approve user');
+    }
+    setActiveDropdown(null);
+  };
+
+  const handleSuspendUser = async (user: User) => {
+    try {
+      await apiService.post(`/admin/users/${user.id}/suspend`);
+      toast.success(`${user.firstName} ${user.lastName} has been suspended`);
+      fetchUsers(); // Refresh the list
+    } catch (error) {
+      toast.error('Failed to suspend user');
+    }
+    setActiveDropdown(null);
+  };
+
+  const handleDeleteUser = async (user: User) => {
+    if (user.role === 'ADMIN') {
+      toast.error('Cannot delete admin users');
+      return;
+    }
+
+    if (window.confirm(`Are you sure you want to delete ${user.firstName} ${user.lastName}?`)) {
+      try {
+        await apiService.delete(`/admin/users/${user.id}`);
+        toast.success('User deleted successfully');
+        fetchUsers(); // Refresh the list
+      } catch (error) {
+        toast.error('Failed to delete user');
+      }
+    }
+    setActiveDropdown(null);
+  };
+
+  const toggleDropdown = (userId: string) => {
+    setActiveDropdown(activeDropdown === userId ? null : userId);
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setActiveDropdown(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
