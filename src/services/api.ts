@@ -97,15 +97,15 @@ api.interceptors.response.use(
 
     // Additional error categorization
     if (error.response?.status === 401) {
-      logger.warn('API_AUTH', 'Authentication failed - token may be expired', errorDetails);
+      logger.warn('API_AUTH', 'Authentication failed - token may be expired', errorContext);
     } else if (error.response?.status === 403) {
-      logger.warn('API_AUTH', 'Access forbidden - insufficient permissions', errorDetails);
+      logger.warn('API_AUTH', 'Access forbidden - insufficient permissions', errorContext);
     } else if (error.response?.status === 404) {
-      logger.warn('API_NOT_FOUND', 'API endpoint not found', errorDetails);
+      logger.warn('API_NOT_FOUND', 'API endpoint not found', errorContext);
     } else if (error.response?.status >= 500) {
-      logger.error('API_SERVER_ERROR', 'Server error occurred', errorDetails);
+      logger.error('API_SERVER_ERROR', 'Server error occurred', errorContext);
     } else if (!error.response) {
-      logger.error('API_NETWORK_ERROR', 'Network error or server unreachable', errorDetails);
+      logger.error('API_NETWORK_ERROR', 'Network error or server unreachable', errorContext);
     }
     
     return Promise.reject(error);
