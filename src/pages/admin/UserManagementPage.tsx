@@ -404,7 +404,7 @@ export default function UserManagementPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <div className="relative" ref={dropdownRef}>
+                        <div className="relative">
                           <button
                             onClick={() => toggleDropdown(user.id)}
                             className="text-gray-400 hover:text-gray-600 p-1 rounded-full hover:bg-gray-100"
