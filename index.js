@@ -139,13 +139,13 @@ app.post('/api/logs', (req, res) => {
         source: 'client'
       };
 
-      // Write client log to server log
+      // Write client log to event_log.txt
       const logLine = JSON.stringify(enhancedLog) + '\n';
-      const clientLogFile = path.join(logsDir, `zuasoko-client-${new Date().toISOString().split('T')[0]}.log`);
-      
-      fs.appendFile(clientLogFile, logLine, (err) => {
+      const eventLogFile = path.join(__dirname, 'event_log.txt');
+
+      fs.appendFile(eventLogFile, logLine, (err) => {
         if (err) {
-          console.error('Failed to write client log:', err);
+          console.error('Failed to write client log to event log:', err);
         }
       });
 
