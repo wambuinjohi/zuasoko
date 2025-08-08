@@ -99,7 +99,7 @@ export default function RegistrationFeesPage() {
           (f: UnpaidFarmer) => f.gracePeriodRemaining <= 0,
         ).length;
         const totalOutstanding =
-          farmersData.length * feeSettings.farmerRegistrationFee;
+          farmersData.length * (feeSettings.farmerRegistrationFee || 0);
 
         setStats({ totalUnpaid, withinGracePeriod, overdue, totalOutstanding });
 
