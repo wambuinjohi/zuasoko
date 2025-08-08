@@ -116,10 +116,10 @@ export default function RegistrationFeesPage() {
       // No demo data - use real API data only
       setUnpaidFarmers([]);
       setStats({
-        totalUnpaid: 3,
-        withinGracePeriod: 2,
-        overdue: 1,
-        totalOutstanding: 900,
+        totalUnpaid: 0,
+        withinGracePeriod: 0,
+        overdue: 0,
+        totalOutstanding: 0,
       });
 
       toast.error("Failed to fetch data, showing demo");
