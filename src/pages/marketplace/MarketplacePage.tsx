@@ -369,8 +369,14 @@ export default function MarketplacePage() {
         productName: product.name
       });
     } catch (error: any) {
-      logger.error('CART', 'Failed to add product to cart', {
-        productId: product.id
+      const errorInfo = {
+        name: error?.name || 'Unknown',
+        message: error?.message || 'Add to cart failed'
+      };
+
+      logger.error('CART', `Failed to add product to cart: ${errorInfo.message}`, {
+        productId: product.id,
+        errorDetails: errorInfo
       }, error);
       toast.error("Failed to add item to cart");
     }
