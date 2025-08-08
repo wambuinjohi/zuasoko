@@ -633,6 +633,61 @@ app.post('/api/admin/registration-fees/:farmerId/mark-paid', (req, res) => {
   });
 });
 
+// Orders API endpoints
+app.post('/api/orders', (req, res) => {
+  const orderData = req.body;
+
+  writeLog('INFO', 'API_ORDERS_CREATE', 'Order creation requested', {
+    customerPhone: orderData.customerInfo?.phone,
+    itemCount: orderData.items?.length,
+    totalAmount: orderData.totalAmount,
+    paymentMethod: orderData.paymentMethod
+  });
+
+  // Generate order ID
+  const orderId = `ZUA${Date.now()}${Math.floor(Math.random() * 1000)}`;
+
+  // Create order response
+  const order = {
+    id: orderId,
+    orderNumber: orderId,
+    status: 'PENDING',
+    paymentStatus: orderData.paymentMethod === 'CASH_ON_DELIVERY' ? 'PENDING' : 'AWAITING_PAYMENT',
+    items: orderData.items,
+    customerInfo: orderData.customerInfo,
+    paymentMethod: orderData.paymentMethod,
+    deliveryFee: orderData.deliveryFee,
+    totalAmount: orderData.totalAmount,
+    createdAt: new Date().toISOString(),
+    estimatedDelivery: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString() // 2 days from now
+  };
+
+  res.json({
+    success: true,
+    order: order,
+    message: 'Order created successfully'
+  });
+});
+
+app.get('/api/orders/:orderId', (req, res) => {
+  writeLog('INFO', 'API_ORDERS_GET', 'Order details requested', {
+    orderId: req.params.orderId
+  });
+
+  // Return order details (this would typically come from database)
+  res.json({
+    success: true,
+    order: {
+      id: req.params.orderId,
+      orderNumber: req.params.orderId,
+      status: 'PENDING',
+      paymentStatus: 'PENDING',
+      createdAt: new Date().toISOString(),
+      estimatedDelivery: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString()
+    }
+  });
+});
+
 // Serve React app for all non-API routes
 app.get('*', (req, res) => {
   // Only serve React app for non-API routes
