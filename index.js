@@ -257,16 +257,52 @@ app.get('/api/marketplace/counties', (req, res) => {
 
 // Auth API endpoints
 app.post('/api/auth/login', (req, res) => {
+  const { phone, password } = req.body;
+
   writeLog('INFO', 'API_AUTH_LOGIN', 'Login attempted', {
-    phone: req.body?.phone
+    phone: phone
   });
 
-  // Return a standard "not implemented" response so frontend can use fallback
-  res.status(501).json({
-    error: 'Authentication not implemented on this server',
-    message: 'Frontend will use client-side authentication fallback',
-    fallbackAvailable: true
-  });
+  // Check if it's the admin user
+  if (phone === '+254722241745' && password === 'password123') {
+    const adminUser = {
+      id: 'admin-1',
+      firstName: 'Admin',
+      lastName: 'User',
+      phone: '+254722241745',
+      email: 'admin@zuasoko.com',
+      role: 'ADMIN',
+      county: 'Nairobi',
+      verified: true,
+      registrationFeePaid: true
+    };
+
+    const token = `api_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+    writeLog('INFO', 'API_AUTH_LOGIN', 'Admin login successful', {
+      userId: adminUser.id,
+      userRole: adminUser.role
+    });
+
+    res.json({
+      success: true,
+      user: adminUser,
+      token: token,
+      message: 'Admin login successful'
+    });
+  } else {
+    // For any other credentials, return authentication failure
+    // This will trigger the fallback authentication in the frontend
+    writeLog('WARN', 'API_AUTH_LOGIN', 'Invalid credentials - will use fallback', {
+      phone: phone
+    });
+
+    res.status(401).json({
+      error: 'Invalid credentials',
+      message: 'Phone number or password incorrect',
+      fallbackAvailable: true
+    });
+  }
 });
 
 app.post('/api/auth/register', (req, res) => {
