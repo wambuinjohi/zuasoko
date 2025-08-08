@@ -255,6 +255,33 @@ app.get('/api/marketplace/counties', (req, res) => {
   res.json({ counties: [] });
 });
 
+// Auth API endpoints
+app.post('/api/auth/login', (req, res) => {
+  writeLog('INFO', 'API_AUTH_LOGIN', 'Login attempted', {
+    phone: req.body?.phone
+  });
+
+  // Return a standard "not implemented" response so frontend can use fallback
+  res.status(501).json({
+    error: 'Authentication not implemented on this server',
+    message: 'Frontend will use client-side authentication fallback',
+    fallbackAvailable: true
+  });
+});
+
+app.post('/api/auth/register', (req, res) => {
+  writeLog('INFO', 'API_AUTH_REGISTER', 'Registration attempted', {
+    phone: req.body?.phone,
+    role: req.body?.role
+  });
+
+  res.status(501).json({
+    error: 'Registration not implemented on this server',
+    message: 'Frontend will use client-side registration fallback',
+    fallbackAvailable: true
+  });
+});
+
 // Admin API endpoints
 app.get('/api/admin/users', (req, res) => {
   writeLog('INFO', 'API_ADMIN_USERS', 'Admin users requested');
