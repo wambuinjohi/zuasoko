@@ -98,10 +98,15 @@ export default function MarketplacePage() {
       logger.debug('MARKETPLACE', 'Checking API connectivity');
       setConnectionStatus('checking');
       
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      
       const response = await fetch(`${process.env.VITE_API_URL || '/api'}/status`, {
         method: 'GET',
-        timeout: 5000
+        signal: controller.signal
       });
+      
+      clearTimeout(timeoutId);
       
       if (response.ok) {
         setConnectionStatus('online');
@@ -109,10 +114,15 @@ export default function MarketplacePage() {
         logger.info('MARKETPLACE', 'API connection successful');
         return true;
       } else {
-        throw new Error(`API returned ${response.status}`);
+        throw new Error(`API returned ${response.status}: ${response.statusText}`);
       }
-    } catch (error) {
-      logger.error('MARKETPLACE', 'API connection failed', { error: error.message });
+    } catch (error: any) {
+      logger.error('MARKETPLACE', 'API connection failed', {
+        errorMessage: error.message,
+        errorName: error.name,
+        aborted: error.name === 'AbortError'
+      }, error);
+      
       setConnectionStatus('offline');
       setApiError('Unable to connect to server. Please check your connection.');
       return false;
@@ -143,16 +153,34 @@ export default function MarketplacePage() {
         ...(filters.featured && { featured: "true" }),
       };
 
+      logger.debug('MARKETPLACE', 'Making API call to fetch products', { params });
+
       const data = await apiService.getProducts(params);
       const duration = Date.now() - startTime;
 
       logger.logPerformance('FETCH_PRODUCTS', duration, {
         page,
         filtersApplied: Object.keys(filters).filter(key => filters[key as keyof Filters]).length,
-        productsReceived: data.products?.length || 0
+        productsReceived: data.products?.length || 0,
+        apiResponse: {
+          hasProducts: !!data.products,
+          productsLength: data.products?.length,
+          hasPagination: !!data.pagination,
+          message: data.message
+        }
       });
 
+      // Handle the API response
       const productsArray = data.products || data || [];
+      
+      logger.debug('MARKETPLACE', 'Processing API response', {
+        dataType: typeof data,
+        hasProductsProperty: 'products' in data,
+        productsArrayType: typeof productsArray,
+        isArray: Array.isArray(productsArray),
+        productsLength: productsArray.length,
+        firstProduct: productsArray[0] || null
+      });
       
       if (Array.isArray(productsArray)) {
         setProducts(productsArray);
@@ -167,7 +195,10 @@ export default function MarketplacePage() {
           
           toast.success(`✅ Loaded ${productsArray.length} products from server`);
         } else {
-          logger.warn('MARKETPLACE', 'No products returned from API');
+          logger.warn('MARKETPLACE', 'No products returned from API', {
+            apiMessage: data.message,
+            responseData: data
+          });
           toast.info('No products available at the moment');
         }
 
@@ -186,29 +217,38 @@ export default function MarketplacePage() {
           }));
         }
       } else {
-        throw new Error("Invalid products data format received from API");
+        const errorMsg = "Invalid products data format received from API";
+        logger.error('MARKETPLACE', errorMsg, {
+          receivedDataType: typeof productsArray,
+          receivedData: productsArray,
+          fullApiResponse: data
+        });
+        throw new Error(errorMsg);
       }
 
     } catch (error: any) {
       const duration = Date.now() - startTime;
       
       logger.error('MARKETPLACE', 'Failed to fetch products', {
-        error: error.message,
         duration,
         page,
         filters,
-        stack: error.stack
-      });
+        apiUrl: `${process.env.VITE_API_URL || '/api'}/marketplace/products`
+      }, error);
 
       setConnectionStatus('offline');
       setApiError(error.message || 'Failed to load products');
       setProducts([]); // Clear products on error
       
       // Show user-friendly error message
-      if (error.message.includes('Network Error')) {
+      if (error.name === 'AbortError') {
+        toast.error('⏱️ Request timeout - please try again');
+      } else if (error.message && error.message.includes('Network Error')) {
         toast.error('🌐 Connection issue - please check your internet');
       } else if (error.response?.status === 500) {
         toast.error('🔧 Server error - our team has been notified');
+      } else if (error.response?.status === 404) {
+        toast.error('🔍 API endpoint not found');
       } else {
         toast.error('❌ Unable to load products - please try again');
       }
@@ -242,7 +282,7 @@ export default function MarketplacePage() {
       } else {
         logger.warn('MARKETPLACE', 'Failed to load categories from API', {
           error: categoriesResponse.reason?.message
-        });
+        }, categoriesResponse.reason);
       }
 
       if (countiesResponse.status === 'fulfilled') {
@@ -252,13 +292,11 @@ export default function MarketplacePage() {
       } else {
         logger.warn('MARKETPLACE', 'Failed to load counties from API', {
           error: countiesResponse.reason?.message
-        });
+        }, countiesResponse.reason);
       }
 
     } catch (error) {
-      logger.error('MARKETPLACE', 'Metadata fetch failed completely', {
-        error: error.message
-      });
+      logger.error('MARKETPLACE', 'Metadata fetch failed completely', {}, error);
     }
   };
 
@@ -304,11 +342,10 @@ export default function MarketplacePage() {
         productId: product.id,
         productName: product.name
       });
-    } catch (error) {
+    } catch (error: any) {
       logger.error('CART', 'Failed to add product to cart', {
-        productId: product.id,
-        error: error.message
-      });
+        productId: product.id
+      }, error);
       toast.error("Failed to add item to cart");
     }
   };
