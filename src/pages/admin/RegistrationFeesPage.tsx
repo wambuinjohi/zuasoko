@@ -108,56 +108,8 @@ export default function RegistrationFeesPage() {
     } catch (error) {
       console.error("❌ Error fetching unpaid farmers:", error);
 
-      // Demo data fallback
-      const demoFarmers = [
-        {
-          id: "farmer-001",
-          firstName: "John",
-          lastName: "Kimani",
-          email: "john@example.com",
-          phone: "+254712345678",
-          county: "Nakuru",
-          registrationFeePaid: false,
-          registeredAt: new Date(
-            Date.now() - 5 * 24 * 60 * 60 * 1000,
-          ).toISOString(),
-          daysSinceRegistration: 5,
-          gracePeriodRemaining: 2,
-          consignmentCount: 0,
-        },
-        {
-          id: "farmer-002",
-          firstName: "Mary",
-          lastName: "Wanjiku",
-          email: "mary@example.com",
-          phone: "+254723456789",
-          county: "Meru",
-          registrationFeePaid: false,
-          registeredAt: new Date(
-            Date.now() - 10 * 24 * 60 * 60 * 1000,
-          ).toISOString(),
-          daysSinceRegistration: 10,
-          gracePeriodRemaining: -3,
-          consignmentCount: 2,
-        },
-        {
-          id: "farmer-003",
-          firstName: "Peter",
-          lastName: "Mwangi",
-          email: "peter@example.com",
-          phone: "+254734567890",
-          county: "Kiambu",
-          registrationFeePaid: false,
-          registeredAt: new Date(
-            Date.now() - 3 * 24 * 60 * 60 * 1000,
-          ).toISOString(),
-          daysSinceRegistration: 3,
-          gracePeriodRemaining: 4,
-          consignmentCount: 1,
-        },
-      ];
-
-      setUnpaidFarmers(demoFarmers);
+      // No demo data - use real API data only
+      setUnpaidFarmers([]);
       setStats({
         totalUnpaid: 3,
         withinGracePeriod: 2,
