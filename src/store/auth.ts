@@ -124,12 +124,13 @@ export const useAuthStore = create<AuthState>()(
               clearTimeout(apiTimeout);
             }
 
-            logger.error('AUTH_LOGIN', 'API login failed', {
-              error: apiError.message,
-              status: apiError.response?.status,
-              code: apiError.code,
-              duration: Date.now() - startTime
-            });
+            const errorInfo = serializeError(apiError);
+            const logMessage = getLogErrorMessage(apiError, 'API login failed');
+
+            logger.error('AUTH_LOGIN', logMessage, {
+              duration: Date.now() - startTime,
+              errorDetails: errorInfo
+            }, apiError);
 
             if (fallbackTriggered) {
               logger.debug('AUTH_LOGIN', 'Fallback already triggered, ignoring API error');
