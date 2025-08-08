@@ -1,6 +1,7 @@
 import axios from "axios";
 import { getApiUrl, getDebugMode, getEnvironmentConfig } from "../utils/env";
 import { logger, withLogging } from "../utils/logger";
+import { serializeError, getLogErrorMessage } from "../utils/errorUtils";
 
 // Get configuration from environment
 const config = getEnvironmentConfig();
