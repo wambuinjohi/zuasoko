@@ -9,6 +9,10 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const APP_DOMAIN = process.env.APP_DOMAIN || 'localhost';
+const APP_URL = process.env.APP_URL || `http://localhost:${PORT}`;
+const NODE_ENV = process.env.NODE_ENV || 'development';
+const IS_PRODUCTION = NODE_ENV === 'production';
 
 // Create logs directory if it doesn't exist
 const logsDir = path.join(__dirname, 'logs');
@@ -54,8 +58,27 @@ function writeLog(level, category, message, data = null) {
   });
 }
 
+// CORS configuration - Production ready
+const allowedOrigins = IS_PRODUCTION
+  ? [
+      'https://app.zuasoko.com',
+      'https://zuasoko.com',
+      'https://www.zuasoko.com'
+    ]
+  : [
+      'http://localhost:3000',
+      'http://localhost:5173',
+      'http://localhost:5000',
+      'https://zuasoko.vercel.app'
+    ];
+
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
 app.use(express.json({ limit: '10mb' }));
 
 // Request logging middleware
