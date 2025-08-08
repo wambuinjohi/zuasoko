@@ -404,18 +404,55 @@ export default function UserManagementPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <div className="flex items-center justify-end space-x-2">
-                          {user.status === 'pending' && (
-                            <button
-                              onClick={() => approveUser(user.id)}
-                              className="bg-green-600 text-white px-3 py-1 rounded text-xs hover:bg-green-700 transition-colors"
-                            >
-                              Approve
-                            </button>
-                          )}
-                          <button className="text-gray-400 hover:text-gray-600">
+                        <div className="relative" ref={dropdownRef}>
+                          <button
+                            onClick={() => toggleDropdown(user.id)}
+                            className="text-gray-400 hover:text-gray-600 p-1 rounded-full hover:bg-gray-100"
+                          >
                             <MoreVertical className="w-4 h-4" />
                           </button>
+
+                          {activeDropdown === user.id && (
+                            <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 border border-gray-200">
+                              <button
+                                onClick={() => handleViewUser(user)}
+                                className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                              >
+                                <Eye className="w-4 h-4 mr-3" />
+                                View Details
+                              </button>
+
+                              {user.status === 'pending' && (
+                                <button
+                                  onClick={() => handleApproveUser(user)}
+                                  className="flex items-center w-full px-4 py-2 text-sm text-green-700 hover:bg-green-50"
+                                >
+                                  <CheckCircle className="w-4 h-4 mr-3" />
+                                  Approve User
+                                </button>
+                              )}
+
+                              {user.status === 'approved' && user.role !== 'ADMIN' && (
+                                <button
+                                  onClick={() => handleSuspendUser(user)}
+                                  className="flex items-center w-full px-4 py-2 text-sm text-orange-700 hover:bg-orange-50"
+                                >
+                                  <Ban className="w-4 h-4 mr-3" />
+                                  Suspend User
+                                </button>
+                              )}
+
+                              {user.role !== 'ADMIN' && (
+                                <button
+                                  onClick={() => handleDeleteUser(user)}
+                                  className="flex items-center w-full px-4 py-2 text-sm text-red-700 hover:bg-red-50"
+                                >
+                                  <Trash2 className="w-4 h-4 mr-3" />
+                                  Delete User
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </td>
                     </tr>
