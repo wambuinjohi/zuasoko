@@ -244,7 +244,7 @@ export default function RegistrationFeesPage() {
               <p className="text-sm text-blue-700 mt-1">
                 Registration Fee:{" "}
                 <strong>
-                  KSh {feeSettings.farmerRegistrationFee.toLocaleString()}
+                  KSh {(feeSettings.farmerRegistrationFee || 0).toLocaleString()}
                 </strong>{" "}
                 • Grace Period:{" "}
                 <strong>{feeSettings.gracePeriodDays} days</strong> • Status:{" "}
@@ -307,7 +307,7 @@ export default function RegistrationFeesPage() {
               </div>
               <div className="ml-4">
                 <h3 className="text-lg font-semibold text-gray-900">
-                  KSh {stats.totalOutstanding.toLocaleString()}
+                  KSh {(stats.totalOutstanding || 0).toLocaleString()}
                 </h3>
                 <p className="text-gray-600 text-sm">Total Outstanding</p>
               </div>
@@ -422,7 +422,7 @@ export default function RegistrationFeesPage() {
                         <div className="text-right mb-2 sm:mb-0 sm:mr-4">
                           <p className="font-semibold text-gray-900">
                             KSh{" "}
-                            {feeSettings.farmerRegistrationFee.toLocaleString()}
+                            {(feeSettings.farmerRegistrationFee || 0).toLocaleString()}
                           </p>
                           <p className="text-sm text-gray-600">
                             Registration Fee
