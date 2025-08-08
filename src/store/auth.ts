@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { apiService } from "../services/api";
 import { logger } from "../utils/logger";
+import { serializeError, getLogErrorMessage } from "../utils/errorUtils";
 
 interface User {
   id: string;
