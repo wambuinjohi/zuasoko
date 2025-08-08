@@ -857,6 +857,27 @@ process.on('unhandledRejection', (reason, promise) => {
 });
 
 // Graceful shutdown
+// Production security headers
+if (IS_PRODUCTION) {
+  app.use((req, res, next) => {
+    // Security headers for production
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+
+    // HTTPS redirect if behind a proxy
+    if (req.header('x-forwarded-proto') !== 'https') {
+      res.redirect(`https://${req.header('host')}${req.url}`);
+      return;
+    }
+
+    next();
+  });
+}
+
+// Graceful shutdown handlers
 process.on('SIGTERM', () => {
   writeLog('INFO', 'SHUTDOWN', 'SIGTERM received, shutting down gracefully');
   process.exit(0);
