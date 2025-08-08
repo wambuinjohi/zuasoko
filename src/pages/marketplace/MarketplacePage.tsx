@@ -117,10 +117,16 @@ export default function MarketplacePage() {
         throw new Error(`API returned ${response.status}: ${response.statusText}`);
       }
     } catch (error: any) {
-      logger.error('MARKETPLACE', 'API connection failed', {
-        errorMessage: error.message,
-        errorName: error.name,
-        aborted: error.name === 'AbortError'
+      const errorInfo = {
+        name: error?.name || 'Unknown',
+        message: error?.message || 'Connection failed',
+        aborted: error?.name === 'AbortError',
+        status: error?.status,
+        stack: error?.stack
+      };
+
+      logger.error('MARKETPLACE', `API connection failed: ${errorInfo.message}`, {
+        errorDetails: errorInfo
       }, error);
       
       setConnectionStatus('offline');
