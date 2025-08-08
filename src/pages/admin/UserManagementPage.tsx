@@ -473,6 +473,89 @@ export default function UserManagementPage() {
           </div>
         </div>
       </div>
+
+      {/* User Details Modal */}
+      {showUserModal && selectedUser && (
+        <div className="fixed inset-0 z-50 overflow-y-auto">
+          <div className="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div className="fixed inset-0 transition-opacity" aria-hidden="true">
+              <div className="absolute inset-0 bg-gray-500 opacity-75"></div>
+            </div>
+
+            <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+              <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-medium text-gray-900">User Details</h3>
+                  <button
+                    onClick={() => setShowUserModal(false)}
+                    className="text-gray-400 hover:text-gray-600"
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center">
+                    {selectedUser.role === 'ADMIN' && <Shield className="w-5 h-5 text-red-500 mr-3" />}
+                    {selectedUser.role === 'FARMER' && <Sprout className="w-5 h-5 text-green-500 mr-3" />}
+                    {selectedUser.role === 'CUSTOMER' && <ShoppingCart className="w-5 h-5 text-blue-500 mr-3" />}
+                    {selectedUser.role === 'DRIVER' && <Truck className="w-5 h-5 text-purple-500 mr-3" />}
+                    <div>
+                      <h4 className="font-medium text-gray-900">
+                        {selectedUser.firstName} {selectedUser.lastName}
+                      </h4>
+                      <p className="text-sm text-gray-500">{selectedUser.role}</p>
+                    </div>
+                  </div>
+
+                  <div className="border-t pt-4 space-y-3">
+                    <div className="flex items-center">
+                      <Phone className="w-4 h-4 text-gray-400 mr-3" />
+                      <span className="text-sm text-gray-900">{selectedUser.phone}</span>
+                    </div>
+
+                    <div className="flex items-center">
+                      <Mail className="w-4 h-4 text-gray-400 mr-3" />
+                      <span className="text-sm text-gray-900">{selectedUser.email}</span>
+                    </div>
+
+                    <div className="flex items-center">
+                      <MapPin className="w-4 h-4 text-gray-400 mr-3" />
+                      <span className="text-sm text-gray-900">{selectedUser.county}</span>
+                    </div>
+
+                    <div className="flex items-center">
+                      <Calendar className="w-4 h-4 text-gray-400 mr-3" />
+                      <span className="text-sm text-gray-900">
+                        Joined {selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleDateString() : 'N/A'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center">
+                      <div className="w-4 h-4 mr-3 flex items-center justify-center">
+                        <div className={`w-2 h-2 rounded-full ${
+                          selectedUser.status === 'approved' ? 'bg-green-500' :
+                          selectedUser.status === 'pending' ? 'bg-yellow-500' : 'bg-red-500'
+                        }`}></div>
+                      </div>
+                      <span className="text-sm text-gray-900 capitalize">{selectedUser.status}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <button
+                  onClick={() => setShowUserModal(false)}
+                  className="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
