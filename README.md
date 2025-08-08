@@ -1,54 +1,63 @@
-# Zuasoko Agricultural Marketplace
+# Zuasoko - Agricultural Marketplace
 
-A modern agricultural marketplace platform built with React, TypeScript, and Node.js.
+A modern agricultural marketplace connecting farmers, customers, and drivers in Kenya.
 
-## Features
+## Production Deployment
 
-- 🌾 Farmer product listings and consignment management
-- 🛒 Customer marketplace and ordering system
-- 🚛 Driver delivery management
-- 👥 Admin user and platform management
-- 💳 M-Pesa payment integration (planned)
-- 📱 Responsive mobile-first design
+This application is configured for deployment on https://app.zuasoko.com
 
-## Tech Stack
+### Setup Instructions
 
-**Frontend:**
-- React 18 with TypeScript
-- Vite for build tooling
-- Tailwind CSS for styling
-- Zustand for state management
-- React Router for navigation
+1. **Build the application:**
+   ```bash
+   npm install
+   npm run build
+   ```
 
-**Backend:**
-- Node.js with Express
-- PostgreSQL database (Neon)
-- JWT authentication
-- Vercel serverless functions
+2. **Start the production server:**
+   ```bash
+   npm start
+   ```
 
-## Quick Start
+3. **Server Configuration:**
+   - Entry point: `index.js`
+   - Port: 5000 (configurable via PORT environment variable)
+   - Node.js version: 18.20.2+
 
-### Development
-```bash
-npm install
-npm run dev
+### Environment Variables
+
+Required environment variables:
+- `NODE_ENV=production`
+- `PORT=5000`
+- `DATABASE_URL` - PostgreSQL connection string
+- `JWT_SECRET` - JWT signing secret
+
+### Technology Stack
+
+- **Frontend:** React 18 + Vite + TypeScript
+- **Styling:** Tailwind CSS
+- **State Management:** Zustand
+- **Routing:** React Router
+- **HTTP Client:** Axios
+- **Backend:** Express.js (serves built React app)
+
+### Project Structure
+
+```
+├── src/                 # React application source
+├── dist/                # Built application (generated)
+├── index.js             # Production server entry point
+├── package.json         # Dependencies and scripts
+├── vite.config.ts       # Vite configuration
+└── .env                 # Environment variables
 ```
 
-### Production Build
-```bash
-npm run build:prod
-```
+### API Endpoints
 
-### Deployment
-This project is configured for Vercel deployment with the following structure:
-- Frontend: React app served from root
-- API: Serverless functions in `/api`
-- Database: PostgreSQL (Neon)
+- `GET /health` - Health check
+- `GET /api/status` - API status
+- `GET /*` - Serves React application
 
-## Environment Variables
+---
 
-See `.env.production` for required environment variables in production.
-
-## License
-
-Private commercial project.
+**Production URL:** https://app.zuasoko.com
