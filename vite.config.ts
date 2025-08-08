@@ -8,15 +8,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react({
-        ...(isProduction
-          ? {
-              jsxRuntime: "classic",
-              jsxFactory: "React.createElement",
-              jsxFragment: "React.Fragment",
-            }
-          : {
-              jsxRuntime: "automatic",
-            }),
+        jsxRuntime: "automatic",
       }),
     ],
     resolve: {
@@ -29,7 +21,7 @@ export default defineConfig(({ mode }) => {
       sourcemap: false,
       minify: isProduction ? "esbuild" : false,
       rollupOptions: {
-        input: path.resolve(__dirname, isProduction ? "index.production.html" : "index.html"),
+        input: path.resolve(__dirname, "index.html"),
         output: {
           entryFileNames: "assets/[name]-[hash].js",
           chunkFileNames: "assets/[name]-[hash].js",
@@ -44,26 +36,12 @@ export default defineConfig(({ mode }) => {
       target: "esnext",
     },
     define: {
-      __APP_VERSION__: JSON.stringify(
-        process.env.npm_package_version || "0.1.0",
-      ),
+      __APP_VERSION__: JSON.stringify("1.0.0"),
       "process.env.NODE_ENV": JSON.stringify(mode),
     },
     server: {
       port: 3000,
       host: true,
-      allowedHosts: ["zua-soko.onrender.com", "localhost"],
-      ...(mode === "development"
-        ? {
-            proxy: {
-              "/api": {
-                target: "http://localhost:5004",
-                changeOrigin: true,
-                secure: false,
-              },
-            },
-          }
-        : {}),
     },
   };
 });
