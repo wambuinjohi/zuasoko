@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import { formatMpesaPhone, validateKenyanPhone } from "../utils/mpesa";
 
 export default function TestMpesaPage() {
-  const [phoneNumber, setPhoneNumber] = useState("0712345678");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [amount, setAmount] = useState(100);
   const [loading, setLoading] = useState(false);
 
