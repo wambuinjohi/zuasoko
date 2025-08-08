@@ -139,7 +139,7 @@ export default function CustomerDashboard() {
             paymentMethod: "M-PESA",
             status: "PROCESSING",
             deliveryAddress: "456 Oak Avenue, Nakuru",
-            deliveryPhone: "+254723456789",
+            deliveryPhone: "+254700000001",
             orderDate: new Date(Date.now() - 3600000).toISOString(),
             estimatedDelivery: new Date(Date.now() + 86400000).toISOString(),
             notes: "Call before delivery",
