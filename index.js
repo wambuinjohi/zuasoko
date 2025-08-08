@@ -323,6 +323,67 @@ app.get('/api/admin/activity', (req, res) => {
   });
 });
 
+// Consignment management endpoints
+app.get('/api/admin/consignments', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_CONSIGNMENTS', 'Admin consignments requested');
+  res.json({
+    consignments: [],
+    total: 0,
+    message: 'No consignments available from API - using empty data'
+  });
+});
+
+app.post('/api/admin/consignments/:id/approve', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_CONSIGNMENT_APPROVE', 'Consignment approval requested', {
+    consignmentId: req.params.id
+  });
+  res.json({
+    success: true,
+    message: 'Consignment approval simulated'
+  });
+});
+
+app.post('/api/admin/consignments/:id/reject', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_CONSIGNMENT_REJECT', 'Consignment rejection requested', {
+    consignmentId: req.params.id
+  });
+  res.json({
+    success: true,
+    message: 'Consignment rejection simulated'
+  });
+});
+
+// Driver management endpoints
+app.get('/api/admin/drivers', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_DRIVERS', 'Admin drivers requested');
+  res.json({
+    drivers: [],
+    total: 0,
+    message: 'No drivers available from API - using empty data'
+  });
+});
+
+app.post('/api/admin/drivers/:id/approve', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_DRIVER_APPROVE', 'Driver approval requested', {
+    driverId: req.params.id
+  });
+  res.json({
+    success: true,
+    message: 'Driver approval simulated'
+  });
+});
+
+app.post('/api/admin/drivers/:id/assign', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_DRIVER_ASSIGN', 'Driver assignment requested', {
+    driverId: req.params.id,
+    consignmentId: req.body?.consignmentId
+  });
+  res.json({
+    success: true,
+    message: 'Driver assignment simulated'
+  });
+});
+
 // Serve React app for all non-API routes
 app.get('*', (req, res) => {
   // Only serve React app for non-API routes
