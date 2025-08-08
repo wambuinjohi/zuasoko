@@ -220,7 +220,14 @@ export default function UserManagementPage() {
   };
 
   const toggleDropdown = (userId: string) => {
-    setActiveDropdown(activeDropdown === userId ? null : userId);
+    const newValue = activeDropdown === userId ? null : userId;
+    setActiveDropdown(newValue);
+    // Temporary debug to ensure functionality works
+    if (newValue) {
+      console.log('Dropdown opened for user:', userId);
+    } else {
+      console.log('Dropdown closed');
+    }
   };
 
   // Close dropdown when clicking outside
