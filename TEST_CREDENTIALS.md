@@ -1,56 +1,30 @@
-# Test Login Credentials
+# Production Login Credentials
 
-This document contains the test user accounts that are available in the database for testing purposes. These accounts work both with the API (when available) and as fallback authentication when the API is unavailable.
+This document contains the production admin account for the Zuasoko application. All demo users have been removed for production deployment.
 
-## Available Test Accounts
+## Available Production Account
 
-### Admin User
-- **Phone:** +254712345678
+### Admin User (Only User)
+- **Phone:** +254722241745
 - **Password:** password123
 - **Role:** ADMIN
 - **Name:** Admin User
 - **County:** Nairobi
 - **Email:** admin@zuasoko.com
 
-### Farmers
-
-#### John Kamau (Farmer 1)
-- **Phone:** +254723456789
-- **Passwords:** farmer123, password123
-- **Role:** FARMER
-- **Name:** John Kamau
-- **County:** Nakuru
-- **Email:** john.farmer@zuasoko.com
-
-#### Mary Wanjiku (Farmer 2) - Primary Demo Account
-- **Phone:** +254734567890
-- **Passwords:** password123, Sirgeorge.12, farmer123
-- **Role:** FARMER
-- **Name:** Mary Wanjiku
-- **County:** Meru
-- **Email:** mary.farmer@zuasoko.com
-
-### Customer
-- **Phone:** +254745678901
-- **Passwords:** customer123, password123
-- **Role:** CUSTOMER
-- **Name:** Customer Demo
-- **County:** Nairobi
-- **Email:** customer@demo.com
-
 ## Phone Number Formats
 
 The system accepts multiple phone number formats:
-- International format: +254734567890
-- Local format: 0734567890
-- Without country code: 734567890
+- International format: +254722241745
+- Local format: 0722241745
+- Without country code: 722241745
 
 ## Authentication Behavior
 
 ### Production Environment
 - **Primary:** Attempts API authentication first
 - **Fallback:** If API fails or takes >3 seconds, uses client-side authentication
-- **Emergency:** On server errors (500+), automatically logs in as demo user
+- **Emergency:** On server errors (500+), automatically logs in as admin user
 - **Timeout:** 3-second timeout for API calls
 
 ### Development Environment
@@ -60,12 +34,10 @@ The system accepts multiple phone number formats:
 
 ## Database Integration
 
-These test accounts correspond to real entries in the PostgreSQL database. The accounts include:
+The production admin account corresponds to real entries in the PostgreSQL database:
 
 - **Users table:** Basic user information (phone, password hash, role, etc.)
-- **Farmers table:** Farm-specific information for farmer accounts
 - **Admin table:** Admin-specific permissions
-- **Customer table:** Customer preferences and data
 
 ## Logging
 
@@ -98,29 +70,34 @@ All authentication attempts are comprehensively logged:
 
 1. **Password Storage:** Real passwords are hashed in the database
 2. **Token Security:** Authentication tokens are generated securely
-3. **Fallback Security:** Client-side fallback only works with pre-defined test accounts
+3. **Fallback Security:** Client-side fallback only works with the admin account
 4. **Log Security:** Sensitive data (passwords, tokens) are redacted in logs
 5. **Production Safety:** Fallback authentication prevents user-facing 500 errors
 
-## Usage for Testing
+## Usage for Production
 
-### Quick Test Login (Recommended)
-Use the "Quick Fill" button on the login page to automatically fill farmer demo credentials.
-
-### Manual Testing
-Enter any of the phone numbers and passwords listed above.
+### Admin Login
+Use the admin credentials (+254722241745 / password123) to access the admin dashboard and manage the application.
 
 ### API Testing
-Test accounts work with both live API and fallback authentication, making them suitable for:
+The admin account works with both live API and fallback authentication, making it suitable for:
 - API development and testing
 - Production deployment verification
 - Offline/degraded mode testing
-- User experience testing
+- Administrative tasks
 
 ## Maintenance
 
-When updating test accounts:
-1. Update the database entries
+When updating the admin account:
+1. Update the database entry using the provided cleanup-for-production.sql script
 2. Update the fallback credentials in `src/store/auth.ts`
 3. Update this documentation
 4. Test both API and fallback authentication paths
+
+## Database Cleanup
+
+Use the `cleanup-for-production.sql` script to:
+1. Remove all demo users (farmers, customers, drivers)
+2. Keep only the admin user with updated credentials
+3. Clean up orphaned data from related tables
+4. Ensure data consistency for production deployment
