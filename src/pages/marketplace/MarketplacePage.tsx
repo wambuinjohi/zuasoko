@@ -352,12 +352,10 @@ export default function MarketplacePage() {
         productName: product.name
       });
     } catch (error: any) {
-      const errorInfo = {
-        name: error?.name || 'Unknown',
-        message: error?.message || 'Add to cart failed'
-      };
+      const errorInfo = serializeError(error);
+      const logMessage = getLogErrorMessage(error, 'Failed to add product to cart');
 
-      logger.error('CART', `Failed to add product to cart: ${errorInfo.message}`, {
+      logger.error('CART', logMessage, {
         productId: product.id,
         errorDetails: errorInfo
       }, error);
