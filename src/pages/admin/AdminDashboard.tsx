@@ -278,13 +278,13 @@ export default function AdminDashboard() {
 
     } catch (error) {
       console.error("❌ Critical error in fetchAnalyticsStats:", error);
-      // Even if everything fails, provide reasonable demo stats
+      // No demo stats - use real API data only
       setStats((prev) => ({
         ...prev,
-        totalUsers: 45,
-        pendingApprovals: 8,
-        activeConsignments: 24,
-        monthlyRevenue: 427350,
+        totalUsers: 0,
+        pendingApprovals: 0,
+        activeConsignments: 0,
+        monthlyRevenue: 0,
       }));
     }
   };
