@@ -158,8 +158,20 @@ export default function MarketplacePage() {
 
       logger.debug('MARKETPLACE', 'Making API call to fetch products', { params });
 
-      const data = await apiService.getProducts(params);
+      const response = await apiService.getProducts(params);
       const duration = Date.now() - startTime;
+
+      // Validate API response format
+      if (typeof response !== 'object' || response === null) {
+        throw new Error(`Invalid API response format: expected object, got ${typeof response}`);
+      }
+
+      // Check if we received HTML instead of JSON (common error)
+      if (typeof response === 'string' || ('0' in response && typeof response[0] === 'string')) {
+        throw new Error('Received HTML response instead of JSON data - API endpoint may not be configured correctly');
+      }
+
+      const data = response;
 
       logger.logPerformance('FETCH_PRODUCTS', duration, {
         page,
@@ -169,7 +181,8 @@ export default function MarketplacePage() {
           hasProducts: !!data.products,
           productsLength: data.products?.length,
           hasPagination: !!data.pagination,
-          message: data.message
+          message: data.message,
+          responseType: typeof data
         }
       });
 
