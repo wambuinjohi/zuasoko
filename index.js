@@ -688,6 +688,60 @@ app.get('/api/orders/:orderId', (req, res) => {
   });
 });
 
+// Payments API endpoints
+app.post('/api/payments/stk-push', (req, res) => {
+  const { phone, amount, orderId } = req.body;
+
+  writeLog('INFO', 'API_PAYMENTS_STK', 'STK push requested', {
+    phone: phone,
+    amount: amount,
+    orderId: orderId
+  });
+
+  // Generate transaction ID
+  const transactionId = `TXN${Date.now()}${Math.floor(Math.random() * 1000)}`;
+
+  // Simulate STK push response
+  res.json({
+    success: true,
+    message: 'STK push sent successfully',
+    transactionId: transactionId,
+    checkoutRequestId: `CHK${Date.now()}`,
+    responseCode: '0',
+    responseDescription: 'Accept the request sent to your phone and enter your M-Pesa PIN to complete the payment'
+  });
+});
+
+app.get('/api/payments/status/:transactionId', (req, res) => {
+  writeLog('INFO', 'API_PAYMENTS_STATUS', 'Payment status requested', {
+    transactionId: req.params.transactionId
+  });
+
+  // Simulate payment status check
+  const status = Math.random() > 0.3 ? 'COMPLETED' : 'PENDING'; // 70% success rate for demo
+
+  res.json({
+    success: true,
+    status: status,
+    transactionId: req.params.transactionId,
+    amount: 1000, // Demo amount
+    mpesaReceiptNumber: status === 'COMPLETED' ? `MP${Date.now()}` : null,
+    resultDesc: status === 'COMPLETED' ? 'Payment completed successfully' : 'Payment is being processed'
+  });
+});
+
+app.post('/api/payments/callback', (req, res) => {
+  writeLog('INFO', 'API_PAYMENTS_CALLBACK', 'Payment callback received', {
+    body: req.body
+  });
+
+  // Handle M-Pesa callback (this would update order status in database)
+  res.json({
+    success: true,
+    message: 'Callback processed'
+  });
+});
+
 // Serve React app for all non-API routes
 app.get('*', (req, res) => {
   // Only serve React app for non-API routes
