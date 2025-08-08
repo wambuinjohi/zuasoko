@@ -231,20 +231,10 @@ export default function MarketplacePage() {
 
     } catch (error: any) {
       const duration = Date.now() - startTime;
+      const errorInfo = serializeError(error);
+      const logMessage = getLogErrorMessage(error, 'Failed to fetch products');
 
-      // Ensure proper error serialization for logging
-      const errorInfo = {
-        name: error?.name || 'Unknown',
-        message: error?.message || 'Unknown error',
-        status: error?.response?.status,
-        statusText: error?.response?.statusText,
-        url: error?.config?.url,
-        method: error?.config?.method,
-        code: error?.code,
-        stack: error?.stack
-      };
-
-      logger.error('MARKETPLACE', `Failed to fetch products: ${errorInfo.message}`, {
+      logger.error('MARKETPLACE', logMessage, {
         duration,
         page,
         filters,
