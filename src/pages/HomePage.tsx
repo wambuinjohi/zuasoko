@@ -91,36 +91,7 @@ export default function HomePage() {
     },
   ];
 
-  const demoAccounts = [
-    {
-      role: "Admin",
-      phone: "+254712345678",
-      description: "Manage users, approve farmers, view analytics",
-      icon: <Shield className="w-5 h-5" />,
-      color: "bg-red-100 text-red-800 border-red-200",
-    },
-    {
-      role: "Farmer",
-      phone: "+254734567890",
-      description: "Create consignments, manage produce listings",
-      icon: <Leaf className="w-5 h-5" />,
-      color: "bg-green-100 text-green-800 border-green-200",
-    },
-    {
-      role: "Customer",
-      phone: "+254756789012",
-      description: "Browse marketplace, place orders, track deliveries",
-      icon: <Users className="w-5 h-5" />,
-      color: "bg-blue-100 text-blue-800 border-blue-200",
-    },
-    {
-      role: "Driver",
-      phone: "+254778901234",
-      description: "Manage deliveries, update delivery status",
-      icon: <Truck className="w-5 h-5" />,
-      color: "bg-purple-100 text-purple-800 border-purple-200",
-    },
-  ];
+  // No demo accounts displayed for production
 
   const getDashboardLink = () => {
     switch (user?.role) {
