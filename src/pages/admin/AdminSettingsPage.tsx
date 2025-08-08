@@ -121,7 +121,7 @@ export default function AdminSettingsPage() {
         setSettings(response.data.settings);
       }
     } catch (error) {
-      console.log("Using default settings - API endpoint not available");
+      // Settings will use default values
     } finally {
       setLoading(false);
     }
