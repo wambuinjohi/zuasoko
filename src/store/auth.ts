@@ -142,12 +142,13 @@ export const useAuthStore = create<AuthState>()(
         } catch (error: any) {
           const duration = Date.now() - startTime;
           
-          logger.error('AUTH_LOGIN', 'Login process failed, attempting fallback', {
-            error: error.message,
-            status: error.response?.status,
-            code: error.code,
-            duration
-          });
+          const errorInfo = serializeError(error);
+          const logMessage = getLogErrorMessage(error, 'Login process failed, attempting fallback');
+
+          logger.error('AUTH_LOGIN', logMessage, {
+            duration,
+            errorDetails: errorInfo
+          }, error);
 
           const isProductionEnvironment = window.location.hostname.includes('fly.dev') ||
                                          window.location.hostname.includes('vercel.app') ||
