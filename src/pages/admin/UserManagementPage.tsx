@@ -76,45 +76,8 @@ export default function UserManagementPage() {
 
       toast.error(`Failed to fetch users: ${error.response?.data?.message || error.message}`);
 
-      // Use fallback users from API response if available, otherwise use demo data
-      const fallbackUsers = error.response?.data?.fallback_users || [
-        {
-          id: '1',
-          first_name: 'John',
-          last_name: 'Kamau',
-          phone: '+254712345678',
-          email: 'john@example.com',
-          role: 'FARMER',
-          status: 'approved',
-          verified: true,
-          county: 'Nakuru',
-          created_at: new Date().toISOString()
-        },
-        {
-          id: '2',
-          first_name: 'Mary',
-          last_name: 'Wanjiku',
-          phone: '+254723456789',
-          email: 'mary@example.com',
-          role: 'CUSTOMER',
-          status: 'approved',
-          verified: true,
-          county: 'Nairobi',
-          created_at: new Date().toISOString()
-        },
-        {
-          id: '3',
-          first_name: 'Peter',
-          last_name: 'Mwangi',
-          phone: '+254734567890',
-          email: 'peter@example.com',
-          role: 'FARMER',
-          status: 'pending',
-          verified: false,
-          county: 'Kisumu',
-          created_at: new Date().toISOString()
-        }
-      ];
+      // Use fallback users from API response if available, otherwise empty array
+      const fallbackUsers = error.response?.data?.fallback_users || [];
 
       // Transform fallback users to match interface
       const transformedUsers = fallbackUsers.map((user: any) => ({
