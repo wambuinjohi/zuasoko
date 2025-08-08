@@ -1,6 +1,7 @@
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import fs from 'fs';
 import cors from 'cors';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -9,39 +10,310 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Create logs directory if it doesn't exist
+const logsDir = path.join(__dirname, 'logs');
+if (!fs.existsSync(logsDir)) {
+  fs.mkdirSync(logsDir, { recursive: true });
+}
+
+// Enhanced logging function
+function writeLog(level, category, message, data = null) {
+  const timestamp = new Date().toISOString();
+  const logEntry = {
+    timestamp,
+    level,
+    category,
+    message,
+    data,
+    pid: process.pid,
+    hostname: process.env.APP_DOMAIN || 'localhost',
+    environment: process.env.NODE_ENV || 'development'
+  };
+
+  // Console output with colors
+  const colors = {
+    ERROR: '\x1b[31m',
+    WARN: '\x1b[33m',
+    INFO: '\x1b[36m',
+    DEBUG: '\x1b[90m',
+    SUCCESS: '\x1b[32m'
+  };
+  const reset = '\x1b[0m';
+  const color = colors[level] || colors.INFO;
+  
+  console.log(`${color}[${timestamp}] [${level}] [${category}]${reset} ${message}`, data ? data : '');
+
+  // Write to file
+  const logLine = JSON.stringify(logEntry) + '\n';
+  const logFile = path.join(logsDir, `zuasoko-${new Date().toISOString().split('T')[0]}.log`);
+  
+  fs.appendFile(logFile, logLine, (err) => {
+    if (err) {
+      console.error('Failed to write to log file:', err);
+    }
+  });
+
+  // Also write errors to separate error log
+  if (level === 'ERROR' || level === 'FATAL') {
+    const errorFile = path.join(logsDir, `zuasoko-errors-${new Date().toISOString().split('T')[0]}.log`);
+    fs.appendFile(errorFile, logLine, (err) => {
+      if (err) {
+        console.error('Failed to write to error log file:', err);
+      }
+    });
+  }
+}
+
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+
+// Request logging middleware
+app.use((req, res, next) => {
+  const startTime = Date.now();
+  
+  writeLog('INFO', 'HTTP_REQUEST', `${req.method} ${req.url}`, {
+    method: req.method,
+    url: req.url,
+    userAgent: req.get('User-Agent'),
+    ip: req.ip || req.connection.remoteAddress,
+    headers: {
+      'content-type': req.get('Content-Type'),
+      'authorization': req.get('Authorization') ? '[PRESENT]' : '[NONE]'
+    }
+  });
+
+  // Override res.end to log response
+  const originalEnd = res.end;
+  res.end = function(chunk, encoding) {
+    const duration = Date.now() - startTime;
+    const level = res.statusCode >= 400 ? 'ERROR' : 'INFO';
+    
+    writeLog(level, 'HTTP_RESPONSE', `${req.method} ${req.url} - ${res.statusCode}`, {
+      method: req.method,
+      url: req.url,
+      statusCode: res.statusCode,
+      duration: `${duration}ms`,
+      contentLength: res.get('Content-Length') || 0
+    });
+
+    originalEnd.call(this, chunk, encoding);
+  };
+
+  next();
+});
+
+// Static files
 app.use(express.static(path.join(__dirname, 'dist')));
 
-// API routes (placeholder - connect to your existing API)
+// Logging endpoint
+app.post('/api/logs', (req, res) => {
+  try {
+    const { logs } = req.body;
+    
+    if (!Array.isArray(logs)) {
+      writeLog('WARN', 'LOGGING_API', 'Invalid logs format received', { logs });
+      return res.status(400).json({ error: 'Logs must be an array' });
+    }
+
+    writeLog('INFO', 'LOGGING_API', `Received ${logs.length} log entries from client`);
+
+    // Process each log entry
+    logs.forEach(log => {
+      const {
+        timestamp,
+        level,
+        category,
+        message,
+        data,
+        stack,
+        userAgent,
+        url,
+        userId,
+        sessionId
+      } = log;
+
+      // Enhanced log entry with server context
+      const enhancedLog = {
+        timestamp: timestamp || new Date().toISOString(),
+        level: level || 'INFO',
+        category: `CLIENT_${category || 'UNKNOWN'}`,
+        message: message || 'No message',
+        clientData: data,
+        stack,
+        userAgent,
+        clientUrl: url,
+        userId: userId || 'anonymous',
+        sessionId,
+        serverReceived: new Date().toISOString(),
+        source: 'client'
+      };
+
+      // Write client log to server log
+      const logLine = JSON.stringify(enhancedLog) + '\n';
+      const clientLogFile = path.join(logsDir, `zuasoko-client-${new Date().toISOString().split('T')[0]}.log`);
+      
+      fs.appendFile(clientLogFile, logLine, (err) => {
+        if (err) {
+          console.error('Failed to write client log:', err);
+        }
+      });
+
+      // Also log to console for immediate visibility
+      if (level === 'ERROR' || level === 'FATAL') {
+        console.error(`[CLIENT ${level}] [${category}] ${message}`, {
+          data,
+          stack,
+          userId,
+          sessionId
+        });
+      }
+    });
+
+    res.json({ 
+      success: true, 
+      message: `Processed ${logs.length} log entries`,
+      timestamp: new Date().toISOString()
+    });
+
+  } catch (error) {
+    writeLog('ERROR', 'LOGGING_API', 'Failed to process client logs', {
+      error: error.message,
+      stack: error.stack
+    });
+    res.status(500).json({ error: 'Failed to process logs' });
+  }
+});
+
+// API status endpoint
 app.get('/api/status', (req, res) => {
-  res.json({ 
-    status: 'ok', 
+  writeLog('INFO', 'API_STATUS', 'Status check requested');
+  
+  const status = {
+    status: 'ok',
     message: 'Zuasoko API is running',
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
-  });
+    environment: process.env.NODE_ENV || 'development',
+    uptime: process.uptime(),
+    memory: process.memoryUsage(),
+    version: '1.0.0'
+  };
+
+  res.json(status);
 });
 
 // Health check endpoint
 app.get('/health', (req, res) => {
-  res.json({ 
+  const health = {
     status: 'healthy',
     uptime: process.uptime(),
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
+    checks: {
+      memory: process.memoryUsage().heapUsed < 100 * 1024 * 1024, // Less than 100MB
+      logs: fs.existsSync(logsDir)
+    }
+  };
+
+  const isHealthy = Object.values(health.checks).every(check => check === true);
+  
+  if (isHealthy) {
+    writeLog('DEBUG', 'HEALTH_CHECK', 'Health check passed', health);
+    res.json(health);
+  } else {
+    writeLog('WARN', 'HEALTH_CHECK', 'Health check failed', health);
+    res.status(503).json({...health, status: 'unhealthy'});
+  }
+});
+
+// Placeholder API endpoints for development
+app.get('/api/marketplace/products', (req, res) => {
+  writeLog('INFO', 'API_MARKETPLACE', 'Products requested', {
+    query: req.query,
+    userAgent: req.get('User-Agent')
   });
+
+  // Return empty array to force frontend to use its own data
+  res.json({
+    products: [],
+    pagination: {
+      page: 1,
+      limit: 12,
+      total: 0,
+      totalPages: 0
+    },
+    message: 'No products available from API - frontend should use fallback data'
+  });
+});
+
+app.get('/api/marketplace/categories', (req, res) => {
+  writeLog('INFO', 'API_CATEGORIES', 'Categories requested');
+  res.json({ categories: [] });
+});
+
+app.get('/api/marketplace/counties', (req, res) => {
+  writeLog('INFO', 'API_COUNTIES', 'Counties requested');
+  res.json({ counties: [] });
 });
 
 // Serve React app for all other routes
 app.get('*', (req, res) => {
+  if (!req.url.startsWith('/api')) {
+    writeLog('DEBUG', 'STATIC_SERVE', `Serving React app for route: ${req.url}`);
+  }
   res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
 
+// Global error handler
+app.use((error, req, res, next) => {
+  writeLog('ERROR', 'GLOBAL_ERROR', 'Unhandled application error', {
+    error: error.message,
+    stack: error.stack,
+    url: req.url,
+    method: req.method
+  });
+
+  res.status(500).json({
+    error: 'Internal server error',
+    message: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Process error handlers
+process.on('uncaughtException', (error) => {
+  writeLog('FATAL', 'UNCAUGHT_EXCEPTION', 'Uncaught exception occurred', {
+    error: error.message,
+    stack: error.stack
+  });
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  writeLog('FATAL', 'UNHANDLED_REJECTION', 'Unhandled promise rejection', {
+    reason: reason,
+    promise: promise
+  });
+});
+
+// Graceful shutdown
+process.on('SIGTERM', () => {
+  writeLog('INFO', 'SHUTDOWN', 'SIGTERM received, shutting down gracefully');
+  process.exit(0);
+});
+
+process.on('SIGINT', () => {
+  writeLog('INFO', 'SHUTDOWN', 'SIGINT received, shutting down gracefully');
+  process.exit(0);
+});
+
 app.listen(PORT, () => {
-  console.log(`🚀 Zuasoko server running on port ${PORT}`);
-  console.log(`🌐 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`📱 App URL: ${process.env.APP_URL || `http://localhost:${PORT}`}`);
+  writeLog('SUCCESS', 'SERVER_START', `🚀 Zuasoko server running on port ${PORT}`, {
+    port: PORT,
+    environment: process.env.NODE_ENV || 'development',
+    url: process.env.APP_URL || `http://localhost:${PORT}`,
+    pid: process.pid,
+    nodeVersion: process.version
+  });
 });
 
 export default app;
