@@ -250,7 +250,14 @@ export default function MarketplacePage() {
       }, error);
 
       setConnectionStatus('offline');
-      setApiError(error.message || 'Failed to load products');
+
+      // Get a user-friendly error message
+      const userErrorMessage = errorInfo.message ||
+                              error?.response?.data?.message ||
+                              error?.response?.data?.error ||
+                              'Failed to load products';
+
+      setApiError(userErrorMessage);
       setProducts([]); // Clear products on error
       
       // Show user-friendly error message
