@@ -129,8 +129,8 @@ export default function AdminDashboard() {
       // Even if everything fails, provide minimal demo data
       setStats((prev) => ({
         ...prev,
-        totalUsers: 7,
-        pendingApprovals: 1,
+        totalUsers: 1,
+        pendingApprovals: 0,
         recentUsers: [
           { id: '1', name: "John Kamau", email: "john@example.com", role: "FARMER", status: "ACTIVE", joinedAt: "2024-01-15" },
           { id: '2', name: "Mary Wanjiku", email: "mary@example.com", role: "FARMER", status: "ACTIVE", joinedAt: "2024-01-16" },
@@ -212,10 +212,10 @@ export default function AdminDashboard() {
 
   // Initial stats
   const [stats, setStats] = useState<DashboardStats>({
-    totalUsers: 0,
+    totalUsers: 1,
     pendingApprovals: 0,
-    activeConsignments: 24,
-    monthlyRevenue: 127500,
+    activeConsignments: 0,
+    monthlyRevenue: 0,
     recentActivities: [],
     pendingConsignments: [],
     recentUsers: [],
@@ -248,10 +248,10 @@ export default function AdminDashboard() {
       // Update stats with analytics data
       setStats((prev) => ({
         ...prev,
-        totalUsers: parseInt(analyticsData.totalUsers) || prev.totalUsers || 45,
-        pendingApprovals: parseInt(analyticsData.pendingApprovals) || prev.pendingApprovals || 8,
-        activeConsignments: parseInt(analyticsData.activeConsignments) || prev.activeConsignments || 24,
-        monthlyRevenue: parseFloat(analyticsData.monthlyRevenue) || prev.monthlyRevenue || 427350,
+        totalUsers: parseInt(analyticsData.totalUsers) || 1,
+        pendingApprovals: parseInt(analyticsData.pendingApprovals) || 0,
+        activeConsignments: parseInt(analyticsData.activeConsignments) || 0,
+        monthlyRevenue: parseFloat(analyticsData.monthlyRevenue) || 0,
       }));
 
       console.log('✅ Admin analytics stats updated successfully');
