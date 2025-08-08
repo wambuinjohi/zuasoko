@@ -238,31 +238,11 @@ export default function AdminDashboard() {
           throw new Error('Invalid API response format');
         }
       } catch (apiError) {
-        console.log('❌ Admin analytics API failed, using demo data:', apiError.response?.status);
+        console.log('❌ Admin analytics API failed, no demo data available');
 
-        // Comprehensive demo analytics data for admin dashboard
-        analyticsData = {
-          totalUsers: 45,
-          totalFarmers: 28,
-          totalCustomers: 15,
-          totalDrivers: 2,
-          pendingApprovals: 8,
-          totalConsignments: 67,
-          activeConsignments: 24,
-          pendingConsignments: 12,
-          approvedConsignments: 43,
-          totalOrders: 156,
-          pendingOrders: 23,
-          completedOrders: 133,
-          totalRevenue: 2847500.00,
-          monthlyRevenue: 427350.00,
-          weeklyRevenue: 98450.00,
-          totalProducts: 89,
-          activeProducts: 76,
-          featuredProducts: 12,
-          lowStockProducts: 5
-        };
-        console.log('✅ Using comprehensive demo analytics data');
+        // No demo data - use real API data only
+        analyticsData = {};
+        console.log('✅ Using empty analytics data');
       }
 
       // Update stats with analytics data
