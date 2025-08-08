@@ -136,7 +136,7 @@ export default function ProfilePage() {
       const token = localStorage.getItem("token");
 
       const response = await axios.put(
-        `${import.meta.env.VITE_API_URL}/profile`,
+        "/api/profile",
         profileData,
         { headers: { Authorization: `Bearer ${token}` } },
       );
