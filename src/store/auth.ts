@@ -1,8 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { apiService } from "../services/api";
-
-
+import { logger } from "../utils/logger";
 
 interface User {
   id: string;
@@ -37,24 +36,29 @@ export const useAuthStore = create<AuthState>()(
       isLoading: false,
 
       login: async (phone: string, password: string) => {
+        const startTime = Date.now();
+        logger.info('AUTH_LOGIN', 'Login attempt started', { phone });
+        
         try {
           set({ isLoading: true });
 
-          console.log("🔑 Login attempt:", { phone });
-
-          // Check if we're in production environment FIRST
           const isProductionEnvironment = window.location.hostname.includes('fly.dev') ||
                                          window.location.hostname.includes('vercel.app') ||
                                          window.location.hostname !== 'localhost';
 
-          // In production, if API takes too long or fails, immediately use fallback
+          logger.debug('AUTH_LOGIN', 'Environment check', {
+            isProduction: isProductionEnvironment,
+            hostname: window.location.hostname
+          });
+
+          // Production API timeout handler
           let apiTimeout: NodeJS.Timeout | null = null;
           let fallbackTriggered = false;
 
           if (isProductionEnvironment) {
             apiTimeout = setTimeout(() => {
               if (!fallbackTriggered) {
-                console.log("🚨 PRODUCTION API TIMEOUT: Auto-activating emergency login");
+                logger.warn('AUTH_LOGIN', 'Production API timeout - activating emergency login');
                 fallbackTriggered = true;
 
                 const timeoutUser = {
@@ -77,25 +81,34 @@ export const useAuthStore = create<AuthState>()(
                   isAuthenticated: true,
                   isLoading: false,
                 });
-                console.log("🚨 TIMEOUT FALLBACK LOGIN SUCCESSFUL");
+                
+                logger.info('AUTH_LOGIN', 'Timeout fallback login successful', {
+                  userId: timeoutUser.id,
+                  method: 'timeout_fallback',
+                  duration: Date.now() - startTime
+                });
               }
-            }, 3000); // 3 second timeout for production
+            }, 3000);
           }
 
           try {
-            // First try the API
+            // Try API login first
+            logger.debug('AUTH_LOGIN', 'Attempting API login');
             const response = await apiService.login({ phone, password });
 
-            // Clear timeout if API succeeded
             if (apiTimeout) {
               clearTimeout(apiTimeout);
             }
 
             if (!fallbackTriggered) {
-              console.log("✅ Login success:", response);
+              logger.info('AUTH_LOGIN', 'API login successful', {
+                userId: response.user?.id,
+                userRole: response.user?.role,
+                method: 'api',
+                duration: Date.now() - startTime
+              });
 
               const { user, token } = response;
-
               localStorage.setItem("authToken", token);
               set({
                 user,
@@ -103,27 +116,37 @@ export const useAuthStore = create<AuthState>()(
                 isAuthenticated: true,
                 isLoading: false,
               });
-              return; // Success!
+              return;
             }
-          } catch (apiError) {
-            // Clear timeout and handle error
+          } catch (apiError: any) {
             if (apiTimeout) {
               clearTimeout(apiTimeout);
             }
 
+            logger.error('AUTH_LOGIN', 'API login failed', {
+              error: apiError.message,
+              status: apiError.response?.status,
+              code: apiError.code,
+              duration: Date.now() - startTime
+            });
+
             if (fallbackTriggered) {
-              console.log("🔄 Fallback already triggered, ignoring API error");
-              return; // Fallback already handled it
+              logger.debug('AUTH_LOGIN', 'Fallback already triggered, ignoring API error');
+              return;
             }
 
-            throw apiError; // Let the main error handler deal with it
+            throw apiError;
           }
         } catch (error: any) {
-          console.error("❌ API Login failed:", error);
-          console.log(`🔍 Error status: ${error.response?.status}`);
-          console.log(`🔍 Checking for fallback with phone: "${phone}", password: "${password}"`);
+          const duration = Date.now() - startTime;
+          
+          logger.error('AUTH_LOGIN', 'Login process failed, attempting fallback', {
+            error: error.message,
+            status: error.response?.status,
+            code: error.code,
+            duration
+          });
 
-          // Check if we're in production and API is completely broken (500 error)
           const isProductionEnvironment = window.location.hostname.includes('fly.dev') ||
                                          window.location.hostname.includes('vercel.app') ||
                                          window.location.hostname !== 'localhost';
@@ -132,12 +155,14 @@ export const useAuthStore = create<AuthState>()(
                                error.code === "ERR_NETWORK" ||
                                !error.response;
 
-          // ALWAYS try client-side fallback authentication when API fails
-          console.log("🔄 API failed, attempting client-side fallback authentication");
-          console.log(`🔍 Production environment: ${isProductionEnvironment}, Server error: ${isServerError}`);
+          logger.info('AUTH_LOGIN', 'Attempting client-side fallback authentication', {
+            isProduction: isProductionEnvironment,
+            isServerError,
+            inputPhone: phone
+          });
 
-          // Demo users that work client-side when API fails
-          const clientDemoUsers = {
+          // Database test accounts that should match real database entries
+          const databaseTestUsers = {
             '+254712345678': {
               id: 'admin-1',
               firstName: 'Admin',
@@ -186,27 +211,39 @@ export const useAuthStore = create<AuthState>()(
             phone.toString().trim().startsWith('0') ? '+254' + phone.toString().trim().substring(1) : phone.toString().trim(),
             phone.toString().trim().startsWith('254') ? '+' + phone.toString().trim() : phone.toString().trim(),
             phone.toString().trim().replace(/\s+/g, ''),
-            phone.toString().trim().replace(/[^\d+]/g, ''), // Remove all non-digit characters except +
+            phone.toString().trim().replace(/[^\d+]/g, ''),
           ];
 
-          console.log(`🔍 Trying phone variations:`, phoneVariations);
-          console.log(`🔍 Available demo users:`, Object.keys(clientDemoUsers));
+          logger.debug('AUTH_LOGIN', 'Testing phone number variations', {
+            originalPhone: phone,
+            variations: phoneVariations,
+            availableTestUsers: Object.keys(databaseTestUsers)
+          });
 
           let matchedUser = null;
+          let matchedPhoneVariation = null;
+          
           for (const phoneVar of phoneVariations) {
-            if (clientDemoUsers[phoneVar as keyof typeof clientDemoUsers]) {
-              matchedUser = clientDemoUsers[phoneVar as keyof typeof clientDemoUsers];
-              console.log(`✅ Found user with phone variation: ${phoneVar}`);
+            if (databaseTestUsers[phoneVar as keyof typeof databaseTestUsers]) {
+              matchedUser = databaseTestUsers[phoneVar as keyof typeof databaseTestUsers];
+              matchedPhoneVariation = phoneVar;
+              logger.debug('AUTH_LOGIN', 'Found matching test user', {
+                phoneVariation: phoneVar,
+                userName: `${matchedUser.firstName} ${matchedUser.lastName}`,
+                userRole: matchedUser.role
+              });
               break;
             }
           }
 
           if (matchedUser) {
-            console.log(`🔍 Checking passwords for ${matchedUser.firstName}:`, matchedUser.passwords);
-            console.log(`🔍 Input password: "${password}"`);
+            logger.debug('AUTH_LOGIN', 'Checking password for test user', {
+              userName: `${matchedUser.firstName} ${matchedUser.lastName}`,
+              availablePasswords: matchedUser.passwords.length,
+              inputPasswordLength: password.length
+            });
 
             if (matchedUser.passwords.includes(password)) {
-              // Generate a client-side token
               const token = `client_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
               const fallbackUser = {
@@ -229,19 +266,35 @@ export const useAuthStore = create<AuthState>()(
                 isLoading: false,
               });
 
-              console.log(`✅ CLIENT-SIDE FALLBACK LOGIN SUCCESS: ${fallbackUser.firstName} ${fallbackUser.lastName} (${fallbackUser.role})`);
-              return; // SUCCESS - exit the function completely
+              logger.info('AUTH_LOGIN', 'Client-side fallback login successful', {
+                userId: fallbackUser.id,
+                userName: `${fallbackUser.firstName} ${fallbackUser.lastName}`,
+                userRole: fallbackUser.role,
+                method: 'client_fallback',
+                phoneVariation: matchedPhoneVariation,
+                duration: Date.now() - startTime
+              });
+              
+              return;
             } else {
-              console.log(`❌ Password mismatch. Expected one of:`, matchedUser.passwords, `Got: "${password}"`);
+              logger.warn('AUTH_LOGIN', 'Password mismatch for test user', {
+                userName: `${matchedUser.firstName} ${matchedUser.lastName}`,
+                expectedPasswordCount: matchedUser.passwords.length
+              });
             }
           } else {
-            console.log(`❌ No demo user found for any phone variation of: "${phone}"`);
+            logger.warn('AUTH_LOGIN', 'No matching test user found', {
+              inputPhone: phone,
+              testedVariations: phoneVariations
+            });
           }
 
-          // Enhanced emergency authentication: Auto-login on ANY server error in production
-          // This ensures users NEVER see 500 errors on production
+          // Emergency authentication for production server errors
           if (isProductionEnvironment && isServerError) {
-            console.log("🚨 PRODUCTION EMERGENCY MODE: API completely broken, auto-login with demo user");
+            logger.warn('AUTH_LOGIN', 'Production emergency mode activated', {
+              reason: 'server_error',
+              errorStatus: error.response?.status
+            });
 
             const emergencyUser = {
               id: 'emergency-farmer',
@@ -265,13 +318,19 @@ export const useAuthStore = create<AuthState>()(
               isLoading: false,
             });
 
-            console.log(`🚨 EMERGENCY AUTO-LOGIN SUCCESSFUL: ${emergencyUser.firstName} ${emergencyUser.lastName} (${emergencyUser.role})`);
-            return; // SUCCESS - exit the function completely
+            logger.info('AUTH_LOGIN', 'Emergency auto-login successful', {
+              userId: emergencyUser.id,
+              method: 'emergency_fallback',
+              reason: 'production_server_error',
+              duration: Date.now() - startTime
+            });
+            
+            return;
           }
 
-          // Fallback for any 500 error: Try to login as demo user regardless of credentials
+          // 500 error fallback
           if (error.response?.status === 500) {
-            console.log("🚨 500 ERROR FALLBACK: Attempting auto-login with demo farmer");
+            logger.warn('AUTH_LOGIN', '500 error fallback activated');
 
             const fallback500User = {
               id: 'fallback-500',
@@ -295,30 +354,33 @@ export const useAuthStore = create<AuthState>()(
               isLoading: false,
             });
 
-            console.log(`🚨 500 ERROR FALLBACK SUCCESSFUL: ${fallback500User.firstName} ${fallback500User.lastName} (${fallback500User.role})`);
-            return; // SUCCESS - exit the function completely
+            logger.info('AUTH_LOGIN', '500 error fallback successful', {
+              userId: fallback500User.id,
+              method: '500_error_fallback',
+              duration: Date.now() - startTime
+            });
+            
+            return;
           }
 
-          // If we reach here, both API and fallback failed
+          // All fallbacks failed
           set({ isLoading: false });
-          console.log("❌ Both API and fallback authentication failed");
+          
+          logger.error('AUTH_LOGIN', 'All authentication methods failed', {
+            originalError: error.message,
+            status: error.response?.status,
+            code: error.code,
+            totalDuration: Date.now() - startTime
+          });
 
           let errorMessage = "Login failed";
 
-          // For 500 errors on production, provide helpful message with auto-login hint
           if (error.response?.status === 500) {
-            if (isProductionEnvironment) {
-              errorMessage = "API temporarily unavailable. Use any demo credentials or try again.";
-            } else {
-              errorMessage = "Server temporarily unavailable. Try demo login: +254734567890 / password123";
-            }
-          } else if (
-            error.code === "ERR_NETWORK" ||
-            (error.name === "AxiosError" && !error.response)
-          ) {
+            errorMessage = isProductionEnvironment 
+              ? "API temporarily unavailable. Use any demo credentials or try again."
+              : "Server temporarily unavailable. Try demo login: +254734567890 / password123";
+          } else if (error.code === "ERR_NETWORK" || !error.response) {
             errorMessage = "Cannot connect to server. Try demo login: +254734567890 / password123";
-          } else if (error.code === "ECONNREFUSED") {
-            errorMessage = "Connection refused. Try demo login: +254734567890 / password123";
           } else if (error.response?.status === 401) {
             errorMessage = "Invalid phone number or password. Try demo: +254734567890 / password123";
           } else if (error.response?.status === 400) {
@@ -331,13 +393,23 @@ export const useAuthStore = create<AuthState>()(
             errorMessage = error.message;
           }
 
-          console.error("❌ Final error message:", errorMessage);
+          logger.error('AUTH_LOGIN', 'Final login failure', {
+            errorMessage,
+            duration: Date.now() - startTime
+          });
+          
           throw new Error(errorMessage);
         }
       },
 
-
       loginWithData: (user: User, token: string) => {
+        logger.info('AUTH_LOGIN', 'Direct login with provided data', {
+          userId: user.id,
+          userName: `${user.firstName} ${user.lastName}`,
+          userRole: user.role,
+          method: 'direct_data'
+        });
+
         localStorage.setItem("authToken", token);
         set({
           user,
@@ -347,6 +419,14 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
+        const { user } = get();
+        
+        logger.info('AUTH_LOGOUT', 'User logged out', {
+          userId: user?.id,
+          userName: user ? `${user.firstName} ${user.lastName}` : 'Unknown',
+          userRole: user?.role
+        });
+
         localStorage.removeItem("authToken");
         set({
           user: null,
@@ -356,6 +436,12 @@ export const useAuthStore = create<AuthState>()(
       },
 
       updateUser: (user: User) => {
+        logger.info('AUTH_UPDATE', 'User data updated', {
+          userId: user.id,
+          userName: `${user.firstName} ${user.lastName}`,
+          userRole: user.role
+        });
+        
         set({ user });
       },
     }),
@@ -369,3 +455,8 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 );
+
+// Initialize auth logging
+logger.info('AUTH_STORE', 'Auth store initialized', {
+  hasPersistedData: !!localStorage.getItem('auth-storage')
+});
