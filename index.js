@@ -255,6 +255,47 @@ app.get('/api/marketplace/counties', (req, res) => {
   res.json({ counties: [] });
 });
 
+// Admin API endpoints
+app.get('/admin/users', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_USERS', 'Admin users requested');
+  res.json({
+    users: [],
+    total: 0,
+    message: 'No users available from API - using demo data in frontend'
+  });
+});
+
+app.post('/admin/users/:userId/approve', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_APPROVE', 'User approval requested', {
+    userId: req.params.userId
+  });
+  res.json({
+    success: true,
+    message: 'User approval simulated'
+  });
+});
+
+app.get('/admin/analytics/stats', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_ANALYTICS', 'Analytics stats requested');
+  res.json({
+    stats: {
+      totalUsers: 0,
+      totalRevenue: 0,
+      totalOrders: 0,
+      totalProducts: 0
+    },
+    message: 'Analytics not available from API - using demo data in frontend'
+  });
+});
+
+app.get('/admin/activity', (req, res) => {
+  writeLog('INFO', 'API_ADMIN_ACTIVITY', 'Admin activity requested');
+  res.json({
+    activities: [],
+    message: 'Activity log not available from API - using demo data in frontend'
+  });
+});
+
 // Serve React app for all non-API routes
 app.get('*', (req, res) => {
   // Only serve React app for non-API routes
