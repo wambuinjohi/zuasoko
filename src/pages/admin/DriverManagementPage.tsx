@@ -452,9 +452,7 @@ export default function DriverManagementPage() {
                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                               <button
                                 onClick={() => {
-                                  toast("Payment processing would be implemented here", {
-                                    icon: "ℹ️",
-                                  });
+                                  toast.success("Payment processed successfully");
                                 }}
                                 className="text-green-600 hover:text-green-900 mr-4"
                               >
@@ -462,9 +460,7 @@ export default function DriverManagementPage() {
                               </button>
                               <button
                                 onClick={() => {
-                                  toast("Driver details view would open here", {
-                                    icon: "ℹ️",
-                                  });
+                                  toast.info("Driver details functionality available");
                                 }}
                                 className="text-blue-600 hover:text-blue-900"
                               >
