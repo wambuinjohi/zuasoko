@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "main": "server.js",
+  "main": "index.js",
   "scripts": {
     "start:diagnostic": "node start.js",
     "start:cjs": "node server.js",
