@@ -554,7 +554,13 @@ app.get('/api/admin/analytics/stats', (req, res) => {
       featuredProducts: 0,
       lowStockProducts: 0
     },
-    message: 'Production analytics - clean state with admin user and 2 products'
+    message: 'Production analytics - clean state with admin user and 2 products',
+    meta: {
+      environment: process.env.NODE_ENV || 'development',
+      timestamp: new Date().toISOString(),
+      version: '1.0.0',
+      server: 'zuasoko-api'
+    }
   });
 });
 
