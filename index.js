@@ -907,6 +907,35 @@ if (IS_PRODUCTION) {
 }
 
 // Graceful shutdown handlers
+// Fallback route for React app (SPA routing)
+// This must be the LAST route - catch all unmatched routes and serve index.html
+app.get('*', (req, res) => {
+  const indexPath = path.join(__dirname, 'dist', 'index.html');
+
+  writeLog('INFO', 'SPA_FALLBACK', `Serving React app for route: ${req.url}`, {
+    originalUrl: req.originalUrl,
+    userAgent: req.get('User-Agent')
+  });
+
+  if (fs.existsSync(indexPath)) {
+    res.sendFile(indexPath);
+  } else {
+    writeLog('ERROR', 'INDEX_HTML_NOT_FOUND', 'index.html not found in dist directory');
+    res.status(500).send(`
+      <html>
+        <head><title>Zuasoko - Build Required</title></head>
+        <body style="font-family: Arial, sans-serif; padding: 40px; text-align: center;">
+          <h1>🔧 Build Required</h1>
+          <p>The React application needs to be built first.</p>
+          <p>Please run: <code>npm run build</code></p>
+          <hr>
+          <small>Zuasoko Server - ${new Date().toISOString()}</small>
+        </body>
+      </html>
+    `);
+  }
+});
+
 process.on('SIGTERM', () => {
   writeLog('INFO', 'SHUTDOWN', 'SIGTERM received, shutting down gracefully');
   process.exit(0);
