@@ -750,6 +750,19 @@ app.get('/api/orders', (req, res) => {
   res.json([]);
 });
 
+// Debug endpoint for troubleshooting
+app.get('/debug', (req, res) => {
+  const debugPath = path.join(__dirname, 'debug.html');
+
+  writeLog('INFO', 'DEBUG_PAGE_REQUEST', 'Debug page requested');
+
+  if (fs.existsSync(debugPath)) {
+    res.sendFile(debugPath);
+  } else {
+    res.status(500).send('Debug page not found');
+  }
+});
+
 // Profile management endpoints
 app.get('/api/profile', (req, res) => {
   writeLog('INFO', 'API_PROFILE_GET', 'Profile requested');
