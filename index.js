@@ -116,8 +116,37 @@ app.use((req, res, next) => {
   next();
 });
 
-// Static files
-app.use(express.static(path.join(__dirname, 'dist')));
+// Static files with enhanced logging
+const distPath = path.join(__dirname, 'dist');
+app.use(express.static(distPath, {
+  setHeaders: (res, filePath) => {
+    writeLog('DEBUG', 'STATIC_FILE_SERVE', `Serving static file: ${filePath}`);
+
+    // Set appropriate cache headers for production
+    if (process.env.NODE_ENV === 'production') {
+      if (filePath.includes('.js') || filePath.includes('.css')) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000'); // 1 year
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=86400'); // 1 day
+      }
+    }
+  }
+}));
+
+// Check if dist directory exists
+if (!fs.existsSync(distPath)) {
+  writeLog('ERROR', 'DIST_MISSING', 'dist directory not found - run npm run build first');
+} else {
+  const indexHtmlPath = path.join(distPath, 'index.html');
+  if (!fs.existsSync(indexHtmlPath)) {
+    writeLog('ERROR', 'INDEX_HTML_MISSING', 'dist/index.html not found - run npm run build first');
+  } else {
+    writeLog('SUCCESS', 'STATIC_FILES_READY', 'Static files directory found and ready', {
+      distPath,
+      indexHtmlExists: true
+    });
+  }
+}
 
 // Logging endpoint
 app.post('/api/logs', (req, res) => {
