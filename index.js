@@ -1089,7 +1089,7 @@ if (IS_PRODUCTION) {
 // This must be the LAST route - catch all unmatched routes EXCEPT API routes and serve index.html
 app.get('*', (req, res) => {
   // Don't intercept API routes, let them return 404 if not found
-  if (req.url.startsWith('/api/') || req.url.startsWith('/health') || req.url.startsWith('/debug')) {
+  if (req.url.startsWith('/api/') || req.url.startsWith('/health') || req.url.startsWith('/debug') || req.url.startsWith('/test-api')) {
     writeLog('WARN', 'API_404', `API endpoint not found: ${req.url}`);
     return res.status(404).json({
       error: 'API endpoint not found',
