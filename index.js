@@ -763,6 +763,19 @@ app.get('/debug', (req, res) => {
   }
 });
 
+// API test endpoint for troubleshooting
+app.get('/test-api', (req, res) => {
+  const testApiPath = path.join(__dirname, 'public', 'test-api.html');
+
+  writeLog('INFO', 'API_TEST_PAGE_REQUEST', 'API test page requested');
+
+  if (fs.existsSync(testApiPath)) {
+    res.sendFile(testApiPath);
+  } else {
+    res.status(500).send('API test page not found');
+  }
+});
+
 // Profile management endpoints
 app.get('/api/profile', (req, res) => {
   writeLog('INFO', 'API_PROFILE_GET', 'Profile requested');
