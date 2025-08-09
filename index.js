@@ -268,9 +268,14 @@ app.get('/health', (req, res) => {
     status: 'healthy',
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || 'development',
+    domain: process.env.APP_DOMAIN || 'localhost',
+    port: process.env.PORT || 5000,
     checks: {
       memory: process.memoryUsage().heapUsed < 100 * 1024 * 1024, // Less than 100MB
-      logs: fs.existsSync(logsDir)
+      logs: fs.existsSync(logsDir),
+      environment: !!process.env.NODE_ENV,
+      distExists: fs.existsSync(distPath)
     }
   };
 
