@@ -768,6 +768,7 @@ app.get('/test-api', (req, res) => {
   writeLog('INFO', 'API_TEST_PAGE_REQUEST', 'API test page requested');
 
   // Serve the test page directly as HTML
+  res.setHeader('Content-Type', 'text/html');
   res.send(`
 <!DOCTYPE html>
 <html lang="en">
