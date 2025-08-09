@@ -238,7 +238,17 @@ app.get('/api/status', (req, res) => {
     environment: process.env.NODE_ENV || 'development',
     uptime: process.uptime(),
     memory: process.memoryUsage(),
-    version: '1.0.0'
+    version: '1.0.0',
+    domain: process.env.APP_DOMAIN || 'localhost',
+    port: process.env.PORT || 5000,
+    endpoints: {
+      marketplace: '/api/marketplace/products',
+      categories: '/api/marketplace/categories',
+      orders: '/api/orders',
+      admin: '/api/admin/analytics/stats',
+      health: '/health',
+      testApi: '/test-api'
+    }
   };
 
   res.json(status);
