@@ -921,8 +921,29 @@ if (IS_PRODUCTION) {
 
 // Graceful shutdown handlers
 // Fallback route for React app (SPA routing)
-// This must be the LAST route - catch all unmatched routes and serve index.html
+// This must be the LAST route - catch all unmatched routes EXCEPT API routes and serve index.html
 app.get('*', (req, res) => {
+  // Don't intercept API routes, let them return 404 if not found
+  if (req.url.startsWith('/api/') || req.url.startsWith('/health') || req.url.startsWith('/debug')) {
+    writeLog('WARN', 'API_404', `API endpoint not found: ${req.url}`);
+    return res.status(404).json({
+      error: 'API endpoint not found',
+      path: req.url,
+      timestamp: new Date().toISOString(),
+      availableEndpoints: [
+        '/api/status',
+        '/api/marketplace/products',
+        '/api/marketplace/categories',
+        '/api/admin/analytics/stats',
+        '/api/admin/users',
+        '/api/orders',
+        '/health',
+        '/debug'
+      ]
+    });
+  }
+
+  // Serve React app for non-API routes
   const indexPath = path.join(__dirname, 'dist', 'index.html');
 
   writeLog('INFO', 'SPA_FALLBACK', `Serving React app for route: ${req.url}`, {
