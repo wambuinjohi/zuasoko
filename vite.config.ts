@@ -27,52 +27,13 @@ export default defineConfig(({ mode }) => {
           entryFileNames: "assets/[name]-[hash].js",
           chunkFileNames: "assets/[name]-[hash].js",
           assetFileNames: "assets/[name]-[hash].[ext]",
-          manualChunks: (id) => {
-            // Create more granular chunks for better caching
-            if (id.includes('node_modules')) {
-              // Core React libraries
-              if (id.includes('react') || id.includes('react-dom')) {
-                return 'react';
-              }
-              // Router
-              if (id.includes('react-router')) {
-                return 'router';
-              }
-              // UI libraries
-              if (id.includes('lucide-react') || id.includes('react-hot-toast')) {
-                return 'ui';
-              }
-              // HTTP and state management
-              if (id.includes('axios') || id.includes('zustand')) {
-                return 'state';
-              }
-              // Forms and validation
-              if (id.includes('react-hook-form') || id.includes('react-query')) {
-                return 'forms';
-              }
-              // Utilities
-              if (id.includes('clsx') || id.includes('tailwind') || id.includes('class-variance-authority')) {
-                return 'utils';
-              }
-              // Everything else from node_modules
-              return 'vendor';
-            }
-            // Admin pages
-            if (id.includes('src/pages/admin')) {
-              return 'admin';
-            }
-            // Customer pages
-            if (id.includes('src/pages/customer')) {
-              return 'customer';
-            }
-            // Farmer pages
-            if (id.includes('src/pages/farmer')) {
-              return 'farmer';
-            }
-            // Driver pages
-            if (id.includes('src/pages/driver')) {
-              return 'driver';
-            }
+          manualChunks: {
+            // Keep React ecosystem together to prevent useState errors
+            react: ['react', 'react-dom', 'react-router-dom'],
+            // UI components
+            ui: ['lucide-react', 'react-hot-toast', 'react-hook-form', 'react-query'],
+            // Utilities and state
+            vendor: ['axios', 'zustand', 'clsx', 'tailwind-merge', 'class-variance-authority']
           },
         },
       },
