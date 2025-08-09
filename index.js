@@ -154,8 +154,16 @@ app.post('/api/logs', (req, res) => {
     const { logs } = req.body;
     
     if (!Array.isArray(logs)) {
-      writeLog('WARN', 'LOGGING_API', 'Invalid logs format received', { logs });
-      return res.status(400).json({ error: 'Logs must be an array' });
+      writeLog('WARN', 'LOGGING_API', 'Invalid logs format received', {
+        receivedType: typeof logs,
+        hasLogs: !!logs,
+        contentType: req.get('Content-Type')
+      });
+      return res.status(400).json({
+        error: 'Logs must be an array',
+        received: typeof logs,
+        expected: 'array'
+      });
     }
 
     writeLog('INFO', 'LOGGING_API', `Received ${logs.length} log entries from client`);
