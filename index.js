@@ -1029,23 +1029,7 @@ app.post('/api/payments/callback', (req, res) => {
   });
 });
 
-// Serve React app for all non-API routes
-app.get('*', (req, res) => {
-  // Only serve React app for non-API routes
-  if (!req.url.startsWith('/api')) {
-    writeLog('DEBUG', 'STATIC_SERVE', `Serving React app for route: ${req.url}`);
-    res.sendFile(path.join(__dirname, 'dist', 'index.html'));
-  } else {
-    // API route not found
-    writeLog('WARN', 'API_NOT_FOUND', `API endpoint not found: ${req.url}`);
-    res.status(404).json({
-      error: 'API endpoint not found',
-      path: req.url,
-      method: req.method,
-      timestamp: new Date().toISOString()
-    });
-  }
-});
+// Removed duplicate fallback route - using the one at the end of file
 
 // Global error handler
 app.use((error, req, res, next) => {
