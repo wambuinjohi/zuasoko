@@ -104,8 +104,10 @@ export async function getDatabase() {
 // Authenticate user
 export async function authenticateUser(phone, password) {
   try {
+    console.log('🔐 Authentication attempt:', { phone, passwordProvided: !!password });
+
     const database = await getDatabase();
-    
+
     // Normalize phone number
     let normalizedPhone = phone;
     if (phone.startsWith('0')) {
@@ -113,25 +115,41 @@ export async function authenticateUser(phone, password) {
     } else if (!phone.startsWith('+254')) {
       normalizedPhone = '+254' + phone;
     }
-    
+
+    console.log('📱 Phone normalization:', { original: phone, normalized: normalizedPhone });
+
     const user = await database.get('SELECT * FROM users WHERE phone = ?', [normalizedPhone]);
-    
+
+    console.log('👤 User lookup result:', {
+      userFound: !!user,
+      userId: user?.id,
+      userPhone: user?.phone,
+      userRole: user?.role
+    });
+
     if (!user) {
+      console.log('❌ No user found with phone:', normalizedPhone);
       return null;
     }
-    
+
     // Check password
+    console.log('🔒 Comparing passwords...');
     const isValidPassword = await bcrypt.compare(password, user.password_hash);
-    
+
+    console.log('🔑 Password validation result:', { isValid: isValidPassword });
+
     if (!isValidPassword) {
+      console.log('❌ Invalid password for user:', user.phone);
       return null;
     }
-    
+
+    console.log('✅ Authentication successful for user:', user.phone);
+
     // Return user without password hash
     const { password_hash, ...userWithoutPassword } = user;
     return userWithoutPassword;
   } catch (error) {
-    console.error('Authentication error:', error);
+    console.error('❌ Authentication error:', error);
     return null;
   }
 }
