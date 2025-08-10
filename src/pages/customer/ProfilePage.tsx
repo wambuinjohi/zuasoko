@@ -9,7 +9,7 @@ import {
   Edit2,
   Save,
   X,
-  Shield,
+  ShieldCheck,
   Calendar,
   ShoppingBag,
   Package,
@@ -236,7 +236,7 @@ export default function ProfilePage() {
                     </h3>
                     <p className="text-gray-600">{user?.role}</p>
                     <div className="flex items-center mt-1">
-                      <Shield className="w-4 h-4 text-green-600 mr-1" />
+                      <ShieldCheck className="w-4 h-4 text-green-600 mr-1" />
                       <span className="text-sm text-green-600">
                         Verified Account
                       </span>
