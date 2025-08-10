@@ -3,7 +3,7 @@ import {
   Smartphone,
   Download,
   Globe,
-  Shield,
+  ShieldCheck,
   Zap,
   Users,
   ExternalLink,
@@ -85,7 +85,7 @@ export const ApkManager: React.FC = () => {
       description: "Quick access to marketplace features on mobile"
     },
     {
-      icon: Shield,
+      icon: ShieldCheck,
       title: "Secure",
       description: "Bank-level security for all transactions"
     },
