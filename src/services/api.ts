@@ -282,7 +282,7 @@ export const apiService = {
         itemCount: orderData.items?.length || 0
       });
       
-      const response = await api.post("/orders", orderData);
+      const response = await api.post("orders", orderData);
       
       logger.info('ORDERS', 'Order created successfully', {
         orderId: response.data.id,
