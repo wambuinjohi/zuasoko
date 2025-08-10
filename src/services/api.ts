@@ -265,7 +265,7 @@ export const apiService = {
     return withLogging('ORDERS', 'fetch orders', async () => {
       logger.logUserAction('VIEW_ORDERS');
       
-      const response = await api.get("/orders");
+      const response = await api.get("orders");
       
       logger.info('ORDERS', 'Orders fetched', {
         count: Array.isArray(response.data) ? response.data.length : 0
