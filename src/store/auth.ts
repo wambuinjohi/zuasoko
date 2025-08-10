@@ -44,7 +44,6 @@ export const useAuthStore = create<AuthState>()(
           set({ isLoading: true });
 
           const isProductionEnvironment = window.location.hostname.includes('fly.dev') ||
-                                         
                                          window.location.hostname !== 'localhost';
 
           logger.debug('AUTH_LOGIN', 'Environment check', {
