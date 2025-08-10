@@ -3,7 +3,7 @@ import {
   X,
   Download,
   Smartphone,
-  Shield,
+  ShieldCheck,
   Clock,
   HardDrive,
   Wifi,
@@ -58,7 +58,7 @@ export const ApkInfoModal: React.FC<ApkInfoModalProps> = ({
       return <HardDrive className="w-4 h-4" />;
     if (permission.toLowerCase().includes("notification"))
       return <Bell className="w-4 h-4" />;
-    return <Shield className="w-4 h-4" />;
+    return <ShieldCheck className="w-4 h-4" />;
   };
 
   return (
@@ -218,7 +218,7 @@ export const ApkInfoModal: React.FC<ApkInfoModalProps> = ({
           {/* Security Notice */}
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
             <div className="flex items-start gap-3">
-              <Shield className="w-5 h-5 text-yellow-600 mt-0.5" />
+              <ShieldCheck className="w-5 h-5 text-yellow-600 mt-0.5" />
               <div>
                 <h4 className="font-semibold text-yellow-800 mb-2">
                   Security Notice
