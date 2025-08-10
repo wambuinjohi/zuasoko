@@ -150,7 +150,6 @@ export const useAuthStore = create<AuthState>()(
           }, error);
 
           const isProductionEnvironment = window.location.hostname.includes('fly.dev') ||
-                                         
                                          window.location.hostname !== 'localhost';
 
           const isServerError = error.response?.status >= 500 ||
