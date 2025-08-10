@@ -153,18 +153,36 @@ if (!fs.existsSync(distPath)) {
 // Logging endpoint
 app.post('/api/logs', (req, res) => {
   try {
+    const contentType = req.get('Content-Type') || '';
+
+    // Debug request details
+    writeLog('DEBUG', 'LOGGING_API', 'Request details', {
+      contentType,
+      bodyType: typeof req.body,
+      hasBody: !!req.body,
+      bodyKeys: req.body ? Object.keys(req.body) : [],
+      rawBody: typeof req.body === 'string' ? req.body.substring(0, 100) : null
+    });
+
     const { logs } = req.body;
-    
+
     if (!Array.isArray(logs)) {
       writeLog('WARN', 'LOGGING_API', 'Invalid logs format received', {
         receivedType: typeof logs,
         hasLogs: !!logs,
-        contentType: req.get('Content-Type')
+        contentType: req.get('Content-Type'),
+        bodyType: typeof req.body,
+        bodyKeys: req.body ? Object.keys(req.body) : []
       });
       return res.status(400).json({
         error: 'Logs must be an array',
         received: typeof logs,
-        expected: 'array'
+        expected: 'array',
+        debug: {
+          contentType,
+          bodyType: typeof req.body,
+          bodyKeys: req.body ? Object.keys(req.body) : []
+        }
       });
     }
 
