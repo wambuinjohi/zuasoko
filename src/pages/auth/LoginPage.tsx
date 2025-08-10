@@ -19,7 +19,6 @@ export default function LoginPage() {
 
   // Check if we're in production environment
   const isProductionEnvironment = window.location.hostname.includes('fly.dev') ||
-                                 window.location.hostname.includes('vercel.app') ||
                                  window.location.hostname !== 'localhost';
 
   const handleSubmit = async (e: React.FormEvent) => {
