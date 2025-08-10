@@ -21,6 +21,9 @@
     "node": ">=18"
   },
   "dependencies": {
+    "@capacitor/android": "^7.4.2",
+    "@capacitor/cli": "^7.4.2",
+    "@capacitor/core": "^7.4.2",
     "axios": "^1.6.2",
     "bcrypt": "^6.0.0",
     "class-variance-authority": "^0.7.0",
