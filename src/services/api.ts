@@ -119,7 +119,7 @@ export const apiService = {
     return withLogging('AUTH', 'user login', async () => {
       logger.logUserAction('LOGIN_ATTEMPT', { phone: credentials.phone });
       
-      const response = await api.post("/auth/login", credentials);
+      const response = await api.post("auth/login", credentials);
       
       if (response.data.token) {
         logger.logAuthentication('LOGIN', { 
