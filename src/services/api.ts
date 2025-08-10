@@ -176,7 +176,7 @@ export const apiService = {
     return withLogging('PRODUCTS', 'fetch single product', async () => {
       logger.logUserAction('VIEW_PRODUCT', { productId: id });
       
-      const response = await api.get(`/marketplace/products/${id}`);
+      const response = await api.get(`marketplace/products/${id}`);
       
       logger.info('PRODUCTS', 'Product details fetched', {
         productId: id,
