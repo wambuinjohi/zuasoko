@@ -285,7 +285,8 @@ export class Logger {
         // Use sendBeacon for reliable delivery on page unload
         try {
           const logs = [...this.logBuffer];
-          navigator.sendBeacon('/api/logs', JSON.stringify({ logs }));
+          const blob = new Blob([JSON.stringify({ logs })], { type: 'application/json' });
+          navigator.sendBeacon('/api/logs', blob);
         } catch (error) {
           // Ignore sendBeacon errors
           console.debug('[LOGGER] sendBeacon failed on page unload');
