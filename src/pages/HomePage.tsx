@@ -18,6 +18,7 @@ import {
   QrCode,
   Play,
   Apple,
+  ShieldCheck,
 } from "lucide-react";
 
 export default function HomePage() {
