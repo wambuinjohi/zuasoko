@@ -144,7 +144,7 @@ export const apiService = {
         password: '[REDACTED]'
       };
       
-      const response = await api.post("/auth/register", sanitizedData);
+      const response = await api.post("auth/register", sanitizedData);
       
       logger.logAuthentication('REGISTER', { 
         phone: userData.phone,
