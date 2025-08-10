@@ -44,7 +44,7 @@ export const useAuthStore = create<AuthState>()(
           set({ isLoading: true });
 
           const isProductionEnvironment = window.location.hostname.includes('fly.dev') ||
-                                         window.location.hostname.includes('vercel.app') ||
+                                         
                                          window.location.hostname !== 'localhost';
 
           logger.debug('AUTH_LOGIN', 'Environment check', {
@@ -151,7 +151,7 @@ export const useAuthStore = create<AuthState>()(
           }, error);
 
           const isProductionEnvironment = window.location.hostname.includes('fly.dev') ||
-                                         window.location.hostname.includes('vercel.app') ||
+                                         
                                          window.location.hostname !== 'localhost';
 
           const isServerError = error.response?.status >= 500 ||
