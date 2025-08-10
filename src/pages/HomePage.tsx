@@ -18,7 +18,7 @@ import {
   QrCode,
   Play,
   Apple,
-  ShieldCheck,
+  Lock,
 } from "lucide-react";
 
 export default function HomePage() {
@@ -441,7 +441,7 @@ export default function HomePage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center">
               <div className="inline-flex items-center gap-2 mb-4">
-                <ShieldCheck className="w-6 h-6 text-red-600" />
+                <Lock className="w-6 h-6 text-red-600" />
                 <h2 className="text-2xl font-bold text-gray-900">
                   Admin Dashboard
                 </h2>
