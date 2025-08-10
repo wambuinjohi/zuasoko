@@ -160,7 +160,7 @@ export const apiService = {
     return withLogging('PRODUCTS', 'fetch products', async () => {
       logger.logUserAction('FETCH_PRODUCTS', { filters: params });
       
-      const response = await api.get("/marketplace/products", { params });
+      const response = await api.get("marketplace/products", { params });
       
       logger.info('PRODUCTS', 'Products fetched successfully', {
         count: response.data.products?.length || 0,
