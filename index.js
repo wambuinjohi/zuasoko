@@ -291,87 +291,36 @@ app.get('/health', (req, res) => {
   }
 });
 
-// Placeholder API endpoints for development
-app.get('/api/marketplace/products', (req, res) => {
+// Database-driven API endpoints
+app.get('/api/marketplace/products', async (req, res) => {
   writeLog('INFO', 'API_MARKETPLACE', 'Products requested', {
     query: req.query,
     userAgent: req.get('User-Agent')
   });
 
-  // Return exactly 2 products for production with correct data structure
-  const products = [
-    {
-      id: "prod-001",
-      name: "Fresh Tomatoes",
-      description: "Organic red tomatoes, freshly harvested",
-      price: 120,
-      pricePerUnit: 120,
-      price_per_unit: 120,
-      unit: "kg",
-      category: "Vegetables",
-      subcategory: "Leafy Greens",
-      farmer_name: "Admin Farm",
-      farmer_county: "Nairobi",
-      farmer: {
-        id: "admin-1",
-        name: "Admin Farm",
-        phone: "+254722241745",
-        location: "Nairobi",
-        user: {
-          firstName: "Admin",
-          lastName: "Farm"
-        }
-      },
-      images: [],
-      availability: "available",
-      status: "available",
-      stock: 50,
-      stockQuantity: 50,
-      stock_quantity: 50,
-      createdAt: new Date().toISOString()
-    },
-    {
-      id: "prod-002",
-      name: "Sweet Potatoes",
-      description: "Orange sweet potatoes, high quality",
-      price: 80,
-      pricePerUnit: 80,
-      price_per_unit: 80,
-      unit: "kg",
-      category: "Vegetables",
-      subcategory: "Root Vegetables",
-      farmer_name: "Admin Farm",
-      farmer_county: "Nairobi",
-      farmer: {
-        id: "admin-1",
-        name: "Admin Farm",
-        phone: "+254722241745",
-        location: "Nairobi",
-        user: {
-          firstName: "Admin",
-          lastName: "Farm"
-        }
-      },
-      images: [],
-      availability: "available",
-      status: "available",
-      stock: 100,
-      stockQuantity: 100,
-      stock_quantity: 100,
-      createdAt: new Date().toISOString()
-    }
-  ];
+  try {
+    const products = await getProducts();
 
-  res.json({
-    products: products,
-    pagination: {
-      page: 1,
-      limit: 12,
-      total: 2,
-      totalPages: 1
-    },
-    message: 'Production marketplace with 2 sample products'
-  });
+    res.json({
+      products: products,
+      pagination: {
+        page: 1,
+        limit: 12,
+        total: products.length,
+        totalPages: 1
+      },
+      message: `Marketplace with ${products.length} products from database`
+    });
+  } catch (error) {
+    writeLog('ERROR', 'API_MARKETPLACE', 'Failed to get products from database', {
+      error: error.message
+    });
+
+    res.status(500).json({
+      error: 'Failed to load products',
+      message: 'Database error'
+    });
+  }
 });
 
 app.get('/api/marketplace/categories', (req, res) => {
