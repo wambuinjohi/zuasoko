@@ -9,10 +9,6 @@ import {
   Users,
   Truck,
   Star,
-  Shield,
-  ChevronDown,
-  ChevronUp,
-  Key,
   Smartphone,
   Download,
   Bell,
@@ -212,7 +208,7 @@ export default function HomePage() {
                       downloadApp();
                     } else {
                       alert(
-                        "Android app coming soon! 🚀\n\nWe're putting the finishing touches on our mobile app. Stay tuned for the official release!",
+                        "Android app coming soon! ���\n\nWe're putting the finishing touches on our mobile app. Stay tuned for the official release!",
                       );
                     }
                   }}
