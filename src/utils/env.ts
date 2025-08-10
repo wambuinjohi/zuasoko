@@ -108,7 +108,7 @@ export const getApiUrl = (): string => {
   if (import.meta.env.PROD) {
     return '/api'; // Relative to current domain in production
   } else {
-    return 'http://localhost:5004/api'; // Default development API (updated port)
+    return '/api'; // Use relative path for development proxy
   }
 };
 
