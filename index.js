@@ -1134,7 +1134,7 @@ process.on('SIGINT', () => {
   process.exit(0);
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   writeLog('SUCCESS', 'SERVER_START', `🚀 Zuasoko server running on port ${PORT}`, {
     port: PORT,
     environment: process.env.NODE_ENV || 'development',
@@ -1142,6 +1142,17 @@ app.listen(PORT, () => {
     pid: process.pid,
     nodeVersion: process.version
   });
+
+  // Initialize database
+  try {
+    await initDatabase();
+    await seedProducts();
+    writeLog('SUCCESS', 'DATABASE_READY', 'Database initialized and ready');
+  } catch (error) {
+    writeLog('ERROR', 'DATABASE_INIT_FAILED', 'Failed to initialize database', {
+      error: error.message
+    });
+  }
 });
 
 export default app;
