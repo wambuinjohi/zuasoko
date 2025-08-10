@@ -4,7 +4,7 @@ import {
   Users,
   UserCheck,
   UserX,
-  Shield,
+  ShieldCheck,
   Search,
   Filter,
   MoreVertical,
@@ -508,7 +508,7 @@ export default function UserManagementPage() {
 
                 <div className="space-y-4">
                   <div className="flex items-center">
-                    {selectedUser.role === 'ADMIN' && <Shield className="w-5 h-5 text-red-500 mr-3" />}
+                    {selectedUser.role === 'ADMIN' && <ShieldCheck className="w-5 h-5 text-red-500 mr-3" />}
                     {selectedUser.role === 'FARMER' && <Sprout className="w-5 h-5 text-green-500 mr-3" />}
                     {selectedUser.role === 'CUSTOMER' && <ShoppingCart className="w-5 h-5 text-blue-500 mr-3" />}
                     {selectedUser.role === 'DRIVER' && <Truck className="w-5 h-5 text-purple-500 mr-3" />}
