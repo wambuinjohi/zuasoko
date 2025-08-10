@@ -145,13 +145,6 @@ export default function LoginPage() {
             </div>
           </form>
 
-          <div className="mt-6">
-            <div className="text-center text-sm text-gray-600">
-              <p>
-                Admin access: <strong>+254722241745</strong>
-              </p>
-            </div>
-          </div>
         </div>
       </div>
     </div>
