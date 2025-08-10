@@ -385,51 +385,60 @@ app.get('/api/marketplace/counties', (req, res) => {
 });
 
 // Auth API endpoints
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
   const { phone, password } = req.body;
 
   writeLog('INFO', 'API_AUTH_LOGIN', 'Login attempted', {
-    phone: phone
+    phone: phone?.substring(0, 5) + '***'
   });
 
-  // Check if it's the admin user
-  if (phone === '+254722241745' && password === 'password123') {
-    const adminUser = {
-      id: 'admin-1',
-      firstName: 'Admin',
-      lastName: 'User',
-      phone: '+254722241745',
-      email: 'admin@zuasoko.com',
-      role: 'ADMIN',
-      county: 'Nairobi',
-      verified: true,
-      registrationFeePaid: true
-    };
+  try {
+    // Authenticate user against database
+    const user = await authenticateUser(phone, password);
 
-    const token = `api_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    if (user) {
+      const token = `api_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
-    writeLog('INFO', 'API_AUTH_LOGIN', 'Admin login successful', {
-      userId: adminUser.id,
-      userRole: adminUser.role
+      writeLog('INFO', 'API_AUTH_LOGIN', 'User login successful', {
+        userId: user.id,
+        userRole: user.role
+      });
+
+      res.json({
+        success: true,
+        user: {
+          id: user.id,
+          firstName: user.first_name,
+          lastName: user.last_name,
+          phone: user.phone,
+          email: user.email,
+          role: user.role,
+          county: user.county,
+          verified: user.verified,
+          registrationFeePaid: user.registration_fee_paid
+        },
+        token: token,
+        message: 'Login successful'
+      });
+    } else {
+      writeLog('WARN', 'API_AUTH_LOGIN', 'Invalid credentials', {
+        phone: phone?.substring(0, 5) + '***'
+      });
+
+      res.status(401).json({
+        error: 'Invalid credentials',
+        message: 'Phone number or password incorrect'
+      });
+    }
+  } catch (error) {
+    writeLog('ERROR', 'API_AUTH_LOGIN', 'Authentication error', {
+      error: error.message,
+      phone: phone?.substring(0, 5) + '***'
     });
 
-    res.json({
-      success: true,
-      user: adminUser,
-      token: token,
-      message: 'Admin login successful'
-    });
-  } else {
-    // For any other credentials, return authentication failure
-    // This will trigger the fallback authentication in the frontend
-    writeLog('WARN', 'API_AUTH_LOGIN', 'Invalid credentials - will use fallback', {
-      phone: phone
-    });
-
-    res.status(401).json({
-      error: 'Invalid credentials',
-      message: 'Phone number or password incorrect',
-      fallbackAvailable: true
+    res.status(500).json({
+      error: 'Authentication failed',
+      message: 'Server error during authentication'
     });
   }
 });
