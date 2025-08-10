@@ -9,7 +9,7 @@ import {
   Edit2,
   Save,
   X,
-  Shield,
+  Lock,
   Calendar,
   ShoppingBag,
   Package,
@@ -63,7 +63,7 @@ export default function ProfilePage() {
     try {
       const token = localStorage.getItem("token");
       const response = await axios.get(
-        `${import.meta.env.VITE_API_URL}/orders`,
+        "/api/orders",
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -136,7 +136,7 @@ export default function ProfilePage() {
       const token = localStorage.getItem("token");
 
       const response = await axios.put(
-        `${import.meta.env.VITE_API_URL}/profile`,
+        "/api/profile",
         profileData,
         { headers: { Authorization: `Bearer ${token}` } },
       );
@@ -236,7 +236,7 @@ export default function ProfilePage() {
                     </h3>
                     <p className="text-gray-600">{user?.role}</p>
                     <div className="flex items-center mt-1">
-                      <Shield className="w-4 h-4 text-green-600 mr-1" />
+                      <Lock className="w-4 h-4 text-green-600 mr-1" />
                       <span className="text-sm text-green-600">
                         Verified Account
                       </span>

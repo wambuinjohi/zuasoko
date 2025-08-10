@@ -8,47 +8,49 @@ import Footer from "./components/layout/Footer";
 import MobileBottomNav from "./components/layout/MobileBottomNav";
 import ErrorBoundary from "./components/ErrorBoundary";
 
-// Pages
+// Core pages that need immediate loading
 import HomePage from "./pages/HomePage";
-import MarketplacePage from "./pages/marketplace/MarketplacePage";
-import ProductPage from "./pages/marketplace/ProductPage";
-import CartPage from "./pages/cart/CartPage";
-import CheckoutPage from "./pages/checkout/CheckoutPage";
 import LoginPage from "./pages/auth/LoginPage";
-import RegisterPage from "./pages/auth/RegisterPage";
+
+// Lazy load all other pages for better code splitting
+const MarketplacePage = React.lazy(() => import("./pages/marketplace/MarketplacePage"));
+const ProductPage = React.lazy(() => import("./pages/marketplace/ProductPage"));
+const CartPage = React.lazy(() => import("./pages/cart/CartPage"));
+const CheckoutPage = React.lazy(() => import("./pages/checkout/CheckoutPage"));
+const RegisterPage = React.lazy(() => import("./pages/auth/RegisterPage"));
 
 // Dashboard Pages
-import CustomerDashboard from "./pages/customer/CustomerDashboard";
-import FarmerDashboard from "./pages/farmer/FarmerDashboard";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import DriverDashboard from "./pages/driver/DriverDashboard";
+const CustomerDashboard = React.lazy(() => import("./pages/customer/CustomerDashboard"));
+const FarmerDashboard = React.lazy(() => import("./pages/farmer/FarmerDashboard"));
+const AdminDashboard = React.lazy(() => import("./pages/admin/AdminDashboard"));
+const DriverDashboard = React.lazy(() => import("./pages/driver/DriverDashboard"));
 
 // Profile Pages
-import ProfilePage from "./pages/customer/ProfilePage";
-import OrderHistoryPage from "./pages/customer/OrderHistoryPage";
+const ProfilePage = React.lazy(() => import("./pages/customer/ProfilePage"));
+const OrderHistoryPage = React.lazy(() => import("./pages/customer/OrderHistoryPage"));
 
 // Farmer Pages
-import ConsignmentsPage from "./pages/farmer/ConsignmentsPage";
-import WalletPage from "./pages/farmer/WalletPage";
+const ConsignmentsPage = React.lazy(() => import("./pages/farmer/ConsignmentsPage"));
+const WalletPage = React.lazy(() => import("./pages/farmer/WalletPage"));
 
 // Admin Pages
-import AnalyticsPage from "./pages/admin/AnalyticsPage";
-import AdminSettingsPage from "./pages/admin/AdminSettingsPage";
-import ConsignmentManagementPage from "./pages/admin/ConsignmentManagementPage";
-import DriverManagementPage from "./pages/admin/DriverManagementPage";
-import FarmerCategoriesPage from "./pages/admin/FarmerCategoriesPage";
-import MarketplaceManagementPage from "./pages/admin/MarketplaceManagementPage";
-import OrderAnalysisPage from "./pages/admin/OrderAnalysisPage";
-import RegistrationFeesPage from "./pages/admin/RegistrationFeesPage";
-import UserManagementPage from "./pages/admin/UserManagementPage";
+const AnalyticsPage = React.lazy(() => import("./pages/admin/AnalyticsPage"));
+const AdminSettingsPage = React.lazy(() => import("./pages/admin/AdminSettingsPage"));
+const ConsignmentManagementPage = React.lazy(() => import("./pages/admin/ConsignmentManagementPage"));
+const DriverManagementPage = React.lazy(() => import("./pages/admin/DriverManagementPage"));
+const FarmerCategoriesPage = React.lazy(() => import("./pages/admin/FarmerCategoriesPage"));
+const MarketplaceManagementPage = React.lazy(() => import("./pages/admin/MarketplaceManagementPage"));
+const OrderAnalysisPage = React.lazy(() => import("./pages/admin/OrderAnalysisPage"));
+const RegistrationFeesPage = React.lazy(() => import("./pages/admin/RegistrationFeesPage"));
+const UserManagementPage = React.lazy(() => import("./pages/admin/UserManagementPage"));
 
 // Driver Pages
-import AssignmentsPage from "./pages/driver/AssignmentsPage";
-import WarehousePage from "./pages/driver/WarehousePage";
+const AssignmentsPage = React.lazy(() => import("./pages/driver/AssignmentsPage"));
+const WarehousePage = React.lazy(() => import("./pages/driver/WarehousePage"));
 
 // Other Pages
-import ComingSoonPage from "./pages/ComingSoonPage";
-import TestMpesaPage from "./pages/TestMpesaPage";
+const ComingSoonPage = React.lazy(() => import("./pages/ComingSoonPage"));
+const TestMpesaPage = React.lazy(() => import("./pages/TestMpesaPage"));
 
 // Context Providers (using Zustand stores)
 import { CartProvider } from "./contexts/CartContext";

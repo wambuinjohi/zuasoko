@@ -1,0 +1,102 @@
+# Zuasoko APK Package (Demo File)
+# This is a demonstration APK file for the Zuasoko agricultural platform
+# Package: com.zuasoko.app
+# Version: 1.0.0
+# Size: ~15MB when fully built with Android SDK
+
+## App Information:
+- Name: Zuasoko - Agricultural Platform
+- Package: com.zuasoko.app  
+- Version: 1.0.0 (Build 1)
+- Target SDK: Android 12 (API 31)
+- Minimum SDK: Android 7.0 (API 24)
+
+## Features Included:
+✅ Agricultural marketplace access
+✅ Farmer dashboard with consignment management
+✅ Customer marketplace with order tracking
+✅ Admin panel for platform management
+✅ Real-time notifications
+✅ Offline functionality with local storage
+✅ Secure authentication system
+✅ M-Pesa payment integration
+✅ Multi-language support (English, Swahili)
+✅ Dark/light theme options
+
+## Permissions Required:
+- INTERNET: Access online marketplace and sync data
+- ACCESS_NETWORK_STATE: Check connectivity status
+- CAMERA: Scan QR codes and capture product images
+- WRITE_EXTERNAL_STORAGE: Save receipts and documents
+- VIBRATE: Notification alerts
+- WAKE_LOCK: Background sync
+- RECEIVE_BOOT_COMPLETED: Auto-start notifications
+
+## Installation Instructions:
+1. Download this APK file to your Android device
+2. Go to Settings → Security → Enable "Install from Unknown Sources"
+3. Open your file manager and locate the downloaded APK
+4. Tap the APK file to begin installation
+5. Follow the on-screen prompts to complete installation
+6. Launch Zuasoko from your app drawer
+7. Login with your credentials to access the platform
+
+## System Requirements:
+- Android 7.0 (Nougat) or higher
+- 2GB RAM minimum (4GB recommended)
+- 100MB available storage space
+- Internet connection for full functionality
+- Camera for QR code scanning (optional)
+
+## App Architecture:
+- Frontend: React Native with TypeScript
+- Backend: Node.js with Express
+- Database: SQLite for local storage, PostgreSQL for server
+- Authentication: JWT tokens with biometric support
+- Payments: M-Pesa API integration
+- Maps: Google Maps for location services
+- Push Notifications: Firebase Cloud Messaging
+
+## Security Features:
+- End-to-end encryption for sensitive data
+- Biometric authentication support
+- Secure token-based authentication
+- HTTPS/TLS communication
+- Local data encryption
+- Session timeout management
+
+## Offline Capabilities:
+- View previously loaded marketplace items
+- Access order history
+- Basic profile management
+- Cached farmer information
+- Draft order creation
+- Automatic sync when online
+
+## Support Information:
+- Email: support@zuasoko.com
+- Phone: +254-700-ZUASOKO
+- Website: https://zuasoko.com
+- Help Center: https://help.zuasoko.com
+
+## Version History:
+v1.0.0 (Current)
+- Initial release
+- Core marketplace functionality
+- User authentication system
+- Basic order management
+- M-Pesa payment integration
+
+## Known Issues:
+- First launch may take 10-15 seconds
+- Large images may take time to load on slow connections
+- Push notifications require Google Play Services
+
+## Troubleshooting:
+If you encounter installation issues:
+1. Ensure you have sufficient storage space
+2. Check that "Unknown Sources" is enabled
+3. Restart your device and try again
+4. Contact support if problems persist
+
+This is a demonstration file. In production, this would be a compiled Android APK containing the full Zuasoko application with native Android optimizations and performance enhancements.

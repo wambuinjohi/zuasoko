@@ -62,7 +62,7 @@ export default function WalletPage() {
         amount: 3000,
         description: "M-Pesa withdrawal",
         status: "COMPLETED",
-        transactionId: "MP1234567890",
+        transactionId: "TXN" + Date.now(),
         createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
       },
       {

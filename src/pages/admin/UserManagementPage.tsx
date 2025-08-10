@@ -4,7 +4,7 @@ import {
   Users,
   UserCheck,
   UserX,
-  Shield,
+  Lock,
   Search,
   Filter,
   MoreVertical,
@@ -15,6 +15,12 @@ import {
   MapPin,
   Calendar,
   ArrowRight,
+  Eye,
+  Ban,
+  CheckCircle,
+  Truck,
+  ShoppingCart,
+  Sprout,
 } from "lucide-react";
 import { useAuthStore } from "../../store/auth";
 import toast from "react-hot-toast";
@@ -48,6 +54,9 @@ export default function UserManagementPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRole, setSelectedRole] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [showUserModal, setShowUserModal] = useState(false);
 
   const fetchUsers = async () => {
     try {
@@ -76,45 +85,8 @@ export default function UserManagementPage() {
 
       toast.error(`Failed to fetch users: ${error.response?.data?.message || error.message}`);
 
-      // Use fallback users from API response if available, otherwise use demo data
-      const fallbackUsers = error.response?.data?.fallback_users || [
-        {
-          id: '1',
-          first_name: 'John',
-          last_name: 'Kamau',
-          phone: '+254712345678',
-          email: 'john@example.com',
-          role: 'FARMER',
-          status: 'approved',
-          verified: true,
-          county: 'Nakuru',
-          created_at: new Date().toISOString()
-        },
-        {
-          id: '2',
-          first_name: 'Mary',
-          last_name: 'Wanjiku',
-          phone: '+254723456789',
-          email: 'mary@example.com',
-          role: 'CUSTOMER',
-          status: 'approved',
-          verified: true,
-          county: 'Nairobi',
-          created_at: new Date().toISOString()
-        },
-        {
-          id: '3',
-          first_name: 'Peter',
-          last_name: 'Mwangi',
-          phone: '+254734567890',
-          email: 'peter@example.com',
-          role: 'FARMER',
-          status: 'pending',
-          verified: false,
-          county: 'Kisumu',
-          created_at: new Date().toISOString()
-        }
-      ];
+      // Use fallback users from API response if available, otherwise empty array
+      const fallbackUsers = error.response?.data?.fallback_users || [];
 
       // Transform fallback users to match interface
       const transformedUsers = fallbackUsers.map((user: any) => ({
@@ -199,6 +171,81 @@ export default function UserManagementPage() {
         return "bg-gray-100 text-gray-800";
     }
   };
+
+  // User action functions
+  const handleViewUser = (user: User) => {
+    setSelectedUser(user);
+    setShowUserModal(true);
+    setActiveDropdown(null);
+  };
+
+  const handleApproveUser = async (user: User) => {
+    try {
+      await apiService.post(`/admin/users/${user.id}/approve`);
+      toast.success(`${user.firstName} ${user.lastName} has been approved`);
+      fetchUsers(); // Refresh the list
+    } catch (error) {
+      toast.error('Failed to approve user');
+    }
+    setActiveDropdown(null);
+  };
+
+  const handleSuspendUser = async (user: User) => {
+    try {
+      await apiService.post(`/admin/users/${user.id}/suspend`);
+      toast.success(`${user.firstName} ${user.lastName} has been suspended`);
+      fetchUsers(); // Refresh the list
+    } catch (error) {
+      toast.error('Failed to suspend user');
+    }
+    setActiveDropdown(null);
+  };
+
+  const handleDeleteUser = async (user: User) => {
+    if (user.role === 'ADMIN') {
+      toast.error('Cannot delete admin users');
+      return;
+    }
+
+    if (window.confirm(`Are you sure you want to delete ${user.firstName} ${user.lastName}?`)) {
+      try {
+        await apiService.delete(`/admin/users/${user.id}`);
+        toast.success('User deleted successfully');
+        fetchUsers(); // Refresh the list
+      } catch (error) {
+        toast.error('Failed to delete user');
+      }
+    }
+    setActiveDropdown(null);
+  };
+
+  const toggleDropdown = (userId: string) => {
+    const newValue = activeDropdown === userId ? null : userId;
+    setActiveDropdown(newValue);
+    // Temporary debug to ensure functionality works
+    if (newValue) {
+      console.log('Dropdown opened for user:', userId);
+    } else {
+      console.log('Dropdown closed');
+    }
+  };
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.dropdown-menu') && !target.closest('.dropdown-button')) {
+        setActiveDropdown(null);
+      }
+    };
+
+    if (activeDropdown) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
+    }
+  }, [activeDropdown]);
 
   if (loading) {
     return (
@@ -366,18 +413,58 @@ export default function UserManagementPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <div className="flex items-center justify-end space-x-2">
-                          {user.status === 'pending' && (
-                            <button
-                              onClick={() => approveUser(user.id)}
-                              className="bg-green-600 text-white px-3 py-1 rounded text-xs hover:bg-green-700 transition-colors"
-                            >
-                              Approve
-                            </button>
-                          )}
-                          <button className="text-gray-400 hover:text-gray-600">
+                        <div className="relative">
+                          <button
+                            onClick={() => toggleDropdown(user.id)}
+                            className="dropdown-button text-gray-400 hover:text-gray-600 p-1 rounded-full hover:bg-gray-100"
+                          >
                             <MoreVertical className="w-4 h-4" />
                           </button>
+
+                          {activeDropdown === user.id && (
+                            <div
+                              className="dropdown-menu absolute right-0 mt-2 w-48 bg-white rounded-md shadow-xl py-1 border border-gray-200"
+                              style={{ zIndex: 1000 }}
+                            >
+                              <button
+                                onClick={() => handleViewUser(user)}
+                                className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                              >
+                                <Eye className="w-4 h-4 mr-3" />
+                                View Details
+                              </button>
+
+                              {user.status === 'pending' && (
+                                <button
+                                  onClick={() => handleApproveUser(user)}
+                                  className="flex items-center w-full px-4 py-2 text-sm text-green-700 hover:bg-green-50"
+                                >
+                                  <CheckCircle className="w-4 h-4 mr-3" />
+                                  Approve User
+                                </button>
+                              )}
+
+                              {user.status === 'approved' && user.role !== 'ADMIN' && (
+                                <button
+                                  onClick={() => handleSuspendUser(user)}
+                                  className="flex items-center w-full px-4 py-2 text-sm text-orange-700 hover:bg-orange-50"
+                                >
+                                  <Ban className="w-4 h-4 mr-3" />
+                                  Suspend User
+                                </button>
+                              )}
+
+                              {user.role !== 'ADMIN' && (
+                                <button
+                                  onClick={() => handleDeleteUser(user)}
+                                  className="flex items-center w-full px-4 py-2 text-sm text-red-700 hover:bg-red-50"
+                                >
+                                  <Trash2 className="w-4 h-4 mr-3" />
+                                  Delete User
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -398,6 +485,89 @@ export default function UserManagementPage() {
           </div>
         </div>
       </div>
+
+      {/* User Details Modal */}
+      {showUserModal && selectedUser && (
+        <div className="fixed inset-0 z-50 overflow-y-auto">
+          <div className="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div className="fixed inset-0 transition-opacity" aria-hidden="true">
+              <div className="absolute inset-0 bg-gray-500 opacity-75"></div>
+            </div>
+
+            <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+              <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-medium text-gray-900">User Details</h3>
+                  <button
+                    onClick={() => setShowUserModal(false)}
+                    className="text-gray-400 hover:text-gray-600"
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center">
+                    {selectedUser.role === 'ADMIN' && <Lock className="w-5 h-5 text-red-500 mr-3" />}
+                    {selectedUser.role === 'FARMER' && <Sprout className="w-5 h-5 text-green-500 mr-3" />}
+                    {selectedUser.role === 'CUSTOMER' && <ShoppingCart className="w-5 h-5 text-blue-500 mr-3" />}
+                    {selectedUser.role === 'DRIVER' && <Truck className="w-5 h-5 text-purple-500 mr-3" />}
+                    <div>
+                      <h4 className="font-medium text-gray-900">
+                        {selectedUser.firstName} {selectedUser.lastName}
+                      </h4>
+                      <p className="text-sm text-gray-500">{selectedUser.role}</p>
+                    </div>
+                  </div>
+
+                  <div className="border-t pt-4 space-y-3">
+                    <div className="flex items-center">
+                      <Phone className="w-4 h-4 text-gray-400 mr-3" />
+                      <span className="text-sm text-gray-900">{selectedUser.phone}</span>
+                    </div>
+
+                    <div className="flex items-center">
+                      <Mail className="w-4 h-4 text-gray-400 mr-3" />
+                      <span className="text-sm text-gray-900">{selectedUser.email}</span>
+                    </div>
+
+                    <div className="flex items-center">
+                      <MapPin className="w-4 h-4 text-gray-400 mr-3" />
+                      <span className="text-sm text-gray-900">{selectedUser.county}</span>
+                    </div>
+
+                    <div className="flex items-center">
+                      <Calendar className="w-4 h-4 text-gray-400 mr-3" />
+                      <span className="text-sm text-gray-900">
+                        Joined {selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleDateString() : 'N/A'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center">
+                      <div className="w-4 h-4 mr-3 flex items-center justify-center">
+                        <div className={`w-2 h-2 rounded-full ${
+                          selectedUser.status === 'approved' ? 'bg-green-500' :
+                          selectedUser.status === 'pending' ? 'bg-yellow-500' : 'bg-red-500'
+                        }`}></div>
+                      </div>
+                      <span className="text-sm text-gray-900 capitalize">{selectedUser.status}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <button
+                  onClick={() => setShowUserModal(false)}
+                  className="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

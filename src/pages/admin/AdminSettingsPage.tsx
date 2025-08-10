@@ -4,7 +4,7 @@ import {
   Users,
   CreditCard,
   Bell,
-  Shield,
+  Lock,
   Database,
   Mail,
   Globe,
@@ -121,7 +121,7 @@ export default function AdminSettingsPage() {
         setSettings(response.data.settings);
       }
     } catch (error) {
-      console.log("Using default settings - API endpoint not available");
+      // Settings will use default values
     } finally {
       setLoading(false);
     }
@@ -162,7 +162,7 @@ export default function AdminSettingsPage() {
     { id: "payments", label: "Payments", icon: CreditCard },
     { id: "fees", label: "Registration Fees", icon: DollarSign },
     { id: "notifications", label: "Notifications", icon: Bell },
-    { id: "security", label: "Security", icon: Shield },
+    { id: "security", label: "Security", icon: Lock },
     { id: "features", label: "Features", icon: Settings },
   ];
 
@@ -680,7 +680,7 @@ export default function AdminSettingsPage() {
               {activeTab === "security" && (
                 <div className="p-6">
                   <div className="flex items-center space-x-3 mb-6">
-                    <Shield className="w-6 h-6 text-green-600" />
+                    <Lock className="w-6 h-6 text-green-600" />
                     <h2 className="text-xl font-semibold text-gray-900">
                       Security Configuration
                     </h2>

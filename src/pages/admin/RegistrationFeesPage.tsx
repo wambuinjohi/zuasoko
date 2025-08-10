@@ -71,7 +71,7 @@ export default function RegistrationFeesPage() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      console.log("💰 Fetching unpaid farmers data");
+      // Fetching unpaid farmers data
 
       // Fetch settings first
       const settingsResponse = await apiService.get("/admin/settings");
@@ -80,7 +80,12 @@ export default function RegistrationFeesPage() {
         settingsResponse.data.success &&
         settingsResponse.data.settings.fees
       ) {
-        setFeeSettings(settingsResponse.data.settings.fees);
+        const apiSettings = settingsResponse.data.settings.fees;
+        setFeeSettings({
+          farmerRegistrationFee: apiSettings.registrationFee || 300,
+          registrationFeeEnabled: apiSettings.registrationFeeEnabled !== false,
+          gracePeriodDays: apiSettings.gracePeriodDays || 7,
+        });
       }
 
       // Fetch unpaid farmers
@@ -99,70 +104,22 @@ export default function RegistrationFeesPage() {
           (f: UnpaidFarmer) => f.gracePeriodRemaining <= 0,
         ).length;
         const totalOutstanding =
-          farmersData.length * feeSettings.farmerRegistrationFee;
+          farmersData.length * (feeSettings.farmerRegistrationFee || 0);
 
         setStats({ totalUnpaid, withinGracePeriod, overdue, totalOutstanding });
 
-        console.log("✅ Unpaid farmers loaded:", farmersData);
+        // Unpaid farmers data loaded
       }
     } catch (error) {
       console.error("❌ Error fetching unpaid farmers:", error);
 
-      // Demo data fallback
-      const demoFarmers = [
-        {
-          id: "farmer-001",
-          firstName: "John",
-          lastName: "Kimani",
-          email: "john@example.com",
-          phone: "+254712345678",
-          county: "Nakuru",
-          registrationFeePaid: false,
-          registeredAt: new Date(
-            Date.now() - 5 * 24 * 60 * 60 * 1000,
-          ).toISOString(),
-          daysSinceRegistration: 5,
-          gracePeriodRemaining: 2,
-          consignmentCount: 0,
-        },
-        {
-          id: "farmer-002",
-          firstName: "Mary",
-          lastName: "Wanjiku",
-          email: "mary@example.com",
-          phone: "+254723456789",
-          county: "Meru",
-          registrationFeePaid: false,
-          registeredAt: new Date(
-            Date.now() - 10 * 24 * 60 * 60 * 1000,
-          ).toISOString(),
-          daysSinceRegistration: 10,
-          gracePeriodRemaining: -3,
-          consignmentCount: 2,
-        },
-        {
-          id: "farmer-003",
-          firstName: "Peter",
-          lastName: "Mwangi",
-          email: "peter@example.com",
-          phone: "+254734567890",
-          county: "Kiambu",
-          registrationFeePaid: false,
-          registeredAt: new Date(
-            Date.now() - 3 * 24 * 60 * 60 * 1000,
-          ).toISOString(),
-          daysSinceRegistration: 3,
-          gracePeriodRemaining: 4,
-          consignmentCount: 1,
-        },
-      ];
-
-      setUnpaidFarmers(demoFarmers);
+      // No demo data - use real API data only
+      setUnpaidFarmers([]);
       setStats({
-        totalUnpaid: 3,
-        withinGracePeriod: 2,
-        overdue: 1,
-        totalOutstanding: 900,
+        totalUnpaid: 0,
+        withinGracePeriod: 0,
+        overdue: 0,
+        totalOutstanding: 0,
       });
 
       toast.error("Failed to fetch data, showing demo");
@@ -192,7 +149,7 @@ export default function RegistrationFeesPage() {
 
   const handleSTKPush = async (farmer: UnpaidFarmer) => {
     try {
-      console.log(`💳 Initiating STK push for farmer ${farmer.id}`);
+      // Initiating STK push
 
       const response = await apiService.post("/admin/registration-fees/stk-push", {
         farmer_id: farmer.id,
@@ -292,7 +249,7 @@ export default function RegistrationFeesPage() {
               <p className="text-sm text-blue-700 mt-1">
                 Registration Fee:{" "}
                 <strong>
-                  KSh {feeSettings.farmerRegistrationFee.toLocaleString()}
+                  KSh {(feeSettings.farmerRegistrationFee || 0).toLocaleString()}
                 </strong>{" "}
                 • Grace Period:{" "}
                 <strong>{feeSettings.gracePeriodDays} days</strong> • Status:{" "}
@@ -355,7 +312,7 @@ export default function RegistrationFeesPage() {
               </div>
               <div className="ml-4">
                 <h3 className="text-lg font-semibold text-gray-900">
-                  KSh {stats.totalOutstanding.toLocaleString()}
+                  KSh {(stats.totalOutstanding || 0).toLocaleString()}
                 </h3>
                 <p className="text-gray-600 text-sm">Total Outstanding</p>
               </div>
@@ -470,7 +427,7 @@ export default function RegistrationFeesPage() {
                         <div className="text-right mb-2 sm:mb-0 sm:mr-4">
                           <p className="font-semibold text-gray-900">
                             KSh{" "}
-                            {feeSettings.farmerRegistrationFee.toLocaleString()}
+                            {(feeSettings.farmerRegistrationFee || 0).toLocaleString()}
                           </p>
                           <p className="text-sm text-gray-600">
                             Registration Fee

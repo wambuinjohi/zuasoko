@@ -9,7 +9,7 @@ import {
   Share2,
   ArrowLeft,
   Truck,
-  Shield,
+  Lock,
   Clock,
   Phone,
   Mail,
@@ -497,7 +497,7 @@ export default function ProductPage() {
                 <span className="text-gray-600">Delivered within 24h</span>
               </div>
               <div className="flex items-center">
-                <Shield className="w-5 h-5 text-gray-400 mr-2" />
+                <Lock className="w-5 h-5 text-gray-400 mr-2" />
                 <span className="text-gray-600">Quality guaranteed</span>
               </div>
             </div>

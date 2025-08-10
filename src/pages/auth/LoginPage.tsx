@@ -19,7 +19,6 @@ export default function LoginPage() {
 
   // Check if we're in production environment
   const isProductionEnvironment = window.location.hostname.includes('fly.dev') ||
-                                 window.location.hostname.includes('vercel.app') ||
                                  window.location.hostname !== 'localhost';
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -145,114 +144,6 @@ export default function LoginPage() {
             </div>
           </form>
 
-          <div className="mt-6">
-            {isProductionEnvironment && (
-              <button
-                type="button"
-                onClick={() => {
-                  // Instant demo login that bypasses all API calls
-                  console.log("🚀 INSTANT PRODUCTION LOGIN: Bypassing API completely");
-
-                  const instantUser = {
-                    id: 'instant-demo',
-                    firstName: 'Demo',
-                    lastName: 'User',
-                    phone: '+254734567890',
-                    email: 'demo@zuasoko.com',
-                    role: 'FARMER' as const,
-                    county: 'Demo County',
-                    verified: true,
-                    registrationFeePaid: true
-                  };
-
-                  const instantToken = `instant_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-
-                  loginWithData(instantUser, instantToken);
-                  toast.success("🚀 Instant demo access activated!");
-                  navigate("/farmer/dashboard", { replace: true });
-                }}
-                className="w-full mb-3 bg-blue-600 text-white py-2 px-4 rounded-md text-sm font-medium hover:bg-blue-700 font-bold"
-              >
-                🚀 INSTANT DEMO ACCESS (Production)
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => {
-                setFormData({
-                  phone: "+254734567890",
-                  password: "password123",
-                });
-              }}
-              className="w-full mb-3 bg-green-600 text-white py-2 px-4 rounded-md text-sm font-medium hover:bg-green-700"
-            >
-              🧪 Quick Fill Farmer Demo (+254734567890 / password123)
-            </button>
-
-            <button
-              type="button"
-              onClick={async () => {
-                // Emergency login for when API is completely broken
-                try {
-                  setFormData({
-                    phone: "+254734567890",
-                    password: "password123",
-                  });
-                  await login("+254734567890", "password123");
-                  toast.success("Emergency demo login successful!");
-
-                  // Get the updated user from the store
-                  const { user } = useAuthStore.getState();
-
-                  // Redirect to role-specific dashboard
-                  if (user?.role === "ADMIN") {
-                    navigate("/admin/dashboard", { replace: true });
-                  } else if (user?.role === "FARMER") {
-                    navigate("/farmer/dashboard", { replace: true });
-                  } else if (user?.role === "CUSTOMER") {
-                    navigate("/customer/dashboard", { replace: true });
-                  } else if (user?.role === "DRIVER") {
-                    navigate("/driver/dashboard", { replace: true });
-                  } else {
-                    navigate(from, { replace: true });
-                  }
-                } catch (error) {
-                  console.error("Emergency login failed:", error);
-                  toast.error("Even emergency login failed. Please try manual credentials.");
-                }
-              }}
-              className="w-full mb-3 bg-red-600 text-white py-2 px-4 rounded-md text-sm font-medium hover:bg-red-700"
-            >
-              🚨 Emergency Login (If API is down)
-            </button>
-
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300" />
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">
-                  Demo Accounts
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-4 space-y-2 text-xs text-gray-600">
-              <p>
-                <strong>Admin:</strong> +254712345678 / password123
-              </p>
-              <p>
-                <strong>Farmer (John):</strong> +254723456789 / password123
-              </p>
-              <p>
-                <strong>Farmer (Mary):</strong> +254734567890 / password123
-              </p>
-              <p>
-                <strong>Customer:</strong> +254745678901 / password123
-              </p>
-            </div>
-          </div>
         </div>
       </div>
     </div>

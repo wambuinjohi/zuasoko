@@ -4,7 +4,7 @@ import {
   Key,
   Phone,
   Globe,
-  Shield,
+  Lock,
   CheckCircle,
   AlertCircle,
   Eye,
@@ -144,7 +144,7 @@ export default function MpesaSettingsPage() {
           <div className="bg-white p-6 rounded-lg shadow-sm border">
             <div className="flex items-center">
               <div className={`p-3 rounded-lg ${settings.configured ? 'bg-green-100' : 'bg-yellow-100'}`}>
-                <Shield className={`w-6 h-6 ${settings.configured ? 'text-green-600' : 'text-yellow-600'}`} />
+                <Lock className={`w-6 h-6 ${settings.configured ? 'text-green-600' : 'text-yellow-600'}`} />
               </div>
               <div className="ml-4">
                 <h3 className="text-lg font-semibold text-gray-900">

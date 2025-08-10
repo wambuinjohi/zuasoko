@@ -9,10 +9,6 @@ import {
   Users,
   Truck,
   Star,
-  Shield,
-  ChevronDown,
-  ChevronUp,
-  Key,
   Smartphone,
   Download,
   Bell,
@@ -22,6 +18,7 @@ import {
   QrCode,
   Play,
   Apple,
+  Lock,
 } from "lucide-react";
 
 export default function HomePage() {
@@ -91,36 +88,7 @@ export default function HomePage() {
     },
   ];
 
-  const demoAccounts = [
-    {
-      role: "Admin",
-      phone: "+254712345678",
-      description: "Manage users, approve farmers, view analytics",
-      icon: <Shield className="w-5 h-5" />,
-      color: "bg-red-100 text-red-800 border-red-200",
-    },
-    {
-      role: "Farmer",
-      phone: "+254734567890",
-      description: "Create consignments, manage produce listings",
-      icon: <Leaf className="w-5 h-5" />,
-      color: "bg-green-100 text-green-800 border-green-200",
-    },
-    {
-      role: "Customer",
-      phone: "+254756789012",
-      description: "Browse marketplace, place orders, track deliveries",
-      icon: <Users className="w-5 h-5" />,
-      color: "bg-blue-100 text-blue-800 border-blue-200",
-    },
-    {
-      role: "Driver",
-      phone: "+254778901234",
-      description: "Manage deliveries, update delivery status",
-      icon: <Truck className="w-5 h-5" />,
-      color: "bg-purple-100 text-purple-800 border-purple-200",
-    },
-  ];
+  // No demo accounts displayed for production
 
   const getDashboardLink = () => {
     switch (user?.role) {
@@ -177,67 +145,6 @@ export default function HomePage() {
               )}
             </div>
 
-            {/* Demo Credentials Section */}
-            {!isAuthenticated && (
-              <div className="max-w-2xl mx-auto">
-                <button
-                  onClick={() => setShowDemoCredentials(!showDemoCredentials)}
-                  className="flex items-center justify-center gap-2 mx-auto text-sm text-gray-600 hover:text-gray-800 transition-colors"
-                >
-                  <Key className="w-4 h-4" />
-                  <span>View Demo Credentials</span>
-                  {showDemoCredentials ? (
-                    <ChevronUp className="w-4 h-4" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4" />
-                  )}
-                </button>
-
-                {showDemoCredentials && (
-                  <div className="mt-4 p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
-                    <h3 className="text-sm font-semibold text-gray-900 mb-3 text-center">
-                      Demo Account Access
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {demoAccounts.map((account, index) => (
-                        <div
-                          key={index}
-                          className={`p-3 rounded-lg border ${account.color} text-xs`}
-                        >
-                          <div className="flex items-center gap-2 mb-1">
-                            {account.icon}
-                            <span className="font-semibold">
-                              {account.role}
-                            </span>
-                          </div>
-                          <div className="font-mono text-xs mb-1">
-                            {account.phone}
-                          </div>
-                          <div className="text-xs opacity-80">
-                            {account.description}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="text-center mt-3 text-xs text-gray-600">
-                      Password for all accounts:{" "}
-                      <span className="font-mono font-semibold">
-                        password123
-                      </span>
-                    </div>
-                    <div className="text-center mt-2">
-                      <Link
-                        to="/login"
-                        className="inline-flex items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium"
-                      >
-                        <Shield className="w-3 h-3" />
-                        Login to any demo account
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         </div>
       </section>
@@ -534,7 +441,7 @@ export default function HomePage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center">
               <div className="inline-flex items-center gap-2 mb-4">
-                <Shield className="w-6 h-6 text-red-600" />
+                <Lock className="w-6 h-6 text-red-600" />
                 <h2 className="text-2xl font-bold text-gray-900">
                   Admin Dashboard
                 </h2>

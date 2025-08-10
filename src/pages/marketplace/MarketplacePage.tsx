@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { apiService } from "../../services/api";
+import { logger } from "../../utils/logger";
+import { serializeError, getUserErrorMessage, getLogErrorMessage } from "../../utils/errorUtils";
 import {
   Search,
   Filter,
@@ -9,6 +11,9 @@ import {
   ShoppingCart,
   Heart,
   Eye,
+  AlertCircle,
+  Wifi,
+  WifiOff,
 } from "lucide-react";
 import { useCart } from "../../store/cart";
 import { useAuthStore } from "../../store/auth";
@@ -58,6 +63,8 @@ export default function MarketplacePage() {
   const [categories, setCategories] = useState<string[]>([]);
   const [counties, setCounties] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [connectionStatus, setConnectionStatus] = useState<'checking' | 'online' | 'offline'>('checking');
   const [filters, setFilters] = useState<Filters>({
     category: "",
     county: "",
@@ -73,194 +80,71 @@ export default function MarketplacePage() {
     total: 0,
     totalPages: 0,
   });
-  const [apiFailureCount, setApiFailureCount] = useState(0);
-  // Start in bypass mode on production to prevent 500 errors from affecting users
-  const [bypassApi, setBypassApi] = useState(
-    window.location.hostname.includes('fly.dev') ||
-    window.location.hostname.includes('vercel.app') ||
-    window.location.hostname !== 'localhost'
-  );
 
   const { addToCart, isLoading: cartLoading } = useCart();
   const { user, isAuthenticated } = useAuthStore();
 
-  // Guaranteed products function that always works
-  const getGuaranteedProducts = () => {
-    const allProducts = [
-      {
-        id: 1,
-        name: "Fresh Tomatoes",
-        category: "Vegetables",
-        price_per_unit: 85,
-        pricePerUnit: 85,
-        unit: "kg",
-        description: "Fresh organic tomatoes from local farms",
-        stock_quantity: 100,
-        stockQuantity: 100,
-        images: ["https://images.unsplash.com/photo-1546470427-e212b9d56085?w=400"],
-        farmer_name: "John Kamau",
-        farmer_county: "Nakuru",
-        is_featured: true,
-        isFeatured: true,
-        isAvailable: true
-      },
-      {
-        id: 2,
-        name: "Sweet Potatoes",
-        category: "Root Vegetables",
-        price_per_unit: 80,
-        pricePerUnit: 80,
-        unit: "kg",
-        description: "Fresh sweet potatoes rich in nutrients",
-        stock_quantity: 75,
-        stockQuantity: 75,
-        images: ["https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400"],
-        farmer_name: "Mary Wanjiku",
-        farmer_county: "Meru",
-        is_featured: false,
-        isFeatured: false,
-        isAvailable: true
-      },
-      {
-        id: 3,
-        name: "Spinach",
-        category: "Leafy Greens",
-        price_per_unit: 60,
-        pricePerUnit: 60,
-        unit: "kg",
-        description: "Fresh organic spinach leaves",
-        stock_quantity: 50,
-        stockQuantity: 50,
-        images: ["https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400"],
-        farmer_name: "Peter Mwangi",
-        farmer_county: "Nyeri",
-        is_featured: false,
-        isFeatured: false,
-        isAvailable: true
-      },
-      {
-        id: 4,
-        name: "Carrots",
-        category: "Root Vegetables",
-        price_per_unit: 70,
-        pricePerUnit: 70,
-        unit: "kg",
-        description: "Fresh orange carrots",
-        stock_quantity: 90,
-        stockQuantity: 90,
-        images: ["https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400"],
-        farmer_name: "Jane Njoki",
-        farmer_county: "Kiambu",
-        is_featured: false,
-        isFeatured: false,
-        isAvailable: true
-      },
-      {
-        id: 5,
-        name: "Cabbage",
-        category: "Leafy Greens",
-        price_per_unit: 40,
-        pricePerUnit: 40,
-        unit: "piece",
-        description: "Fresh green cabbage heads",
-        stock_quantity: 30,
-        stockQuantity: 30,
-        images: ["https://images.unsplash.com/photo-1594282486170-8c6c5b25cffe?w=400"],
-        farmer_name: "Daniel Kimani",
-        farmer_county: "Nakuru",
-        is_featured: true,
-        isFeatured: true,
-        isAvailable: true
-      },
-      {
-        id: 6,
-        name: "Bell Peppers",
-        category: "Vegetables",
-        price_per_unit: 120,
-        pricePerUnit: 120,
-        unit: "kg",
-        description: "Colorful bell peppers",
-        stock_quantity: 40,
-        stockQuantity: 40,
-        images: ["https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=400"],
-        farmer_name: "Grace Wambui",
-        farmer_county: "Nyeri",
-        is_featured: false,
-        isFeatured: false,
-        isAvailable: true
+  // Log page view
+  useEffect(() => {
+    logger.logPageView('/marketplace');
+    logger.logUserAction('MARKETPLACE_VISIT', {
+      isAuthenticated,
+      userRole: user?.role
+    });
+  }, []);
+
+  // Check API connectivity
+  const checkApiConnection = async () => {
+    try {
+      logger.debug('MARKETPLACE', 'Checking API connectivity');
+      setConnectionStatus('checking');
+      
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      
+      const response = await fetch(`${process.env.VITE_API_URL || '/api'}/status`, {
+        method: 'GET',
+        signal: controller.signal
+      });
+      
+      clearTimeout(timeoutId);
+      
+      if (response.ok) {
+        setConnectionStatus('online');
+        setApiError(null);
+        logger.info('MARKETPLACE', 'API connection successful');
+        return true;
+      } else {
+        throw new Error(`API returned ${response.status}: ${response.statusText}`);
       }
-    ];
+    } catch (error: any) {
+      const errorInfo = serializeError(error);
+      const logMessage = getLogErrorMessage(error, 'API connection failed');
 
-    // Apply filters to local products
-    let filteredProducts = allProducts;
-
-    if (filters.category) {
-      filteredProducts = filteredProducts.filter(p =>
-        p.category.toLowerCase().includes(filters.category.toLowerCase())
-      );
+      logger.error('MARKETPLACE', logMessage, {
+        errorDetails: errorInfo,
+        aborted: errorInfo.name === 'AbortError'
+      }, error);
+      
+      setConnectionStatus('offline');
+      setApiError('Unable to connect to server. Please check your connection.');
+      return false;
     }
-
-    if (filters.search) {
-      filteredProducts = filteredProducts.filter(p =>
-        p.name.toLowerCase().includes(filters.search.toLowerCase()) ||
-        p.description.toLowerCase().includes(filters.search.toLowerCase())
-      );
-    }
-
-    if (filters.county) {
-      filteredProducts = filteredProducts.filter(p =>
-        p.farmer_county.toLowerCase().includes(filters.county.toLowerCase())
-      );
-    }
-
-    if (filters.featured) {
-      filteredProducts = filteredProducts.filter(p => p.is_featured);
-    }
-
-    if (filters.minPrice) {
-      filteredProducts = filteredProducts.filter(p => p.price_per_unit >= parseInt(filters.minPrice));
-    }
-
-    if (filters.maxPrice) {
-      filteredProducts = filteredProducts.filter(p => p.price_per_unit <= parseInt(filters.maxPrice));
-    }
-
-    return filteredProducts;
   };
 
-  // Circuit breaker pattern - bypass API after 2 failures
+  // Fetch products with comprehensive error handling
   const fetchProducts = async (page = 1) => {
+    const startTime = Date.now();
     setLoading(true);
+    setApiError(null);
 
-    // Circuit breaker: if API has failed multiple times, go straight to local products
-    if (bypassApi || apiFailureCount >= 2) {
-      console.log("🔄 Circuit breaker active - using local products only");
+    logger.info('MARKETPLACE', 'Fetching products', {
+      page,
+      filters,
+      timestamp: new Date().toISOString()
+    });
 
-      const localProducts = getGuaranteedProducts();
-      setProducts(localProducts);
-      setPagination({
-        page: page,
-        limit: pagination.limit,
-        total: localProducts.length,
-        totalPages: Math.ceil(localProducts.length / pagination.limit)
-      });
-
-      if (!bypassApi) {
-        setBypassApi(true);
-        toast("🏪 Marketplace now in demo mode", {
-          icon: "✅",
-          duration: 3000
-        });
-      }
-
-      setLoading(false);
-      return;
-    }
-
-    // Try API first time or if failure count is low
     try {
-      console.log("🔍 TRYING API - Page:", page, "Attempts left:", 2 - apiFailureCount);
-
       const params = {
         page: page.toString(),
         limit: pagination.limit.toString(),
@@ -272,20 +156,66 @@ export default function MarketplacePage() {
         ...(filters.featured && { featured: "true" }),
       };
 
-      const data = await apiService.getProducts(params);
-      console.log("✅ API SUCCESS:", data);
+      logger.debug('MARKETPLACE', 'Making API call to fetch products', { params });
 
-      // Reset failure count on success
-      setApiFailureCount(0);
+      const response = await apiService.getProducts(params);
+      const duration = Date.now() - startTime;
 
+      // Validate API response format
+      if (typeof response !== 'object' || response === null) {
+        throw new Error(`Invalid API response format: expected object, got ${typeof response}`);
+      }
+
+      // Check if we received HTML instead of JSON (common error)
+      if (typeof response === 'string' || ('0' in response && typeof response[0] === 'string')) {
+        throw new Error('Received HTML response instead of JSON data - API endpoint may not be configured correctly');
+      }
+
+      const data = response;
+
+      logger.logPerformance('FETCH_PRODUCTS', duration, {
+        page,
+        filtersApplied: Object.keys(filters).filter(key => filters[key as keyof Filters]).length,
+        productsReceived: data.products?.length || 0,
+        apiResponse: {
+          hasProducts: !!data.products,
+          productsLength: data.products?.length,
+          hasPagination: !!data.pagination,
+          message: data.message,
+          responseType: typeof data
+        }
+      });
+
+      // Handle the API response
       const productsArray = data.products || data || [];
-      if (Array.isArray(productsArray) && productsArray.length > 0) {
+      
+      logger.debug('MARKETPLACE', 'Processing API response', {
+        dataType: typeof data,
+        hasProductsProperty: 'products' in data,
+        productsArrayType: typeof productsArray,
+        isArray: Array.isArray(productsArray),
+        productsLength: productsArray.length,
+        firstProduct: productsArray[0] || null
+      });
+      
+      if (Array.isArray(productsArray)) {
         setProducts(productsArray);
-
-        if (data.source === 'live_database') {
-          toast.success(`✅ Loaded ${productsArray.length} products from live database`);
+        setConnectionStatus('online');
+        
+        if (productsArray.length > 0) {
+          logger.info('MARKETPLACE', 'Products loaded successfully', {
+            count: productsArray.length,
+            source: data.source || 'api',
+            hasRealData: true
+          });
+          
+          toast.success(`✅ Loaded ${productsArray.length} products from server`);
         } else {
-          toast.success("Products loaded from server");
+          logger.warn('MARKETPLACE', 'No products returned from API', {
+            apiMessage: data.message,
+            responseData: data
+          });
+          toast.info('No products available at the moment');
         }
 
         if (data.pagination) {
@@ -299,97 +229,119 @@ export default function MarketplacePage() {
             ...prev,
             page,
             total: productsArray.length,
-            totalPages: 1,
+            totalPages: Math.max(1, Math.ceil(productsArray.length / prev.limit)),
           }));
         }
       } else {
-        throw new Error("No products received from API");
+        const errorMsg = "Invalid products data format received from API";
+        logger.error('MARKETPLACE', errorMsg, {
+          receivedDataType: typeof productsArray,
+          receivedData: productsArray,
+          fullApiResponse: data
+        });
+        throw new Error(errorMsg);
       }
+
     } catch (error: any) {
-      console.error("❌ API FAILED:", error);
+      const duration = Date.now() - startTime;
+      const errorInfo = serializeError(error);
+      const logMessage = getLogErrorMessage(error, 'Failed to fetch products');
 
-      // Increment failure count
-      const newFailureCount = apiFailureCount + 1;
-      setApiFailureCount(newFailureCount);
+      logger.error('MARKETPLACE', logMessage, {
+        duration,
+        page,
+        filters,
+        apiUrl: `${process.env.VITE_API_URL || '/api'}/marketplace/products`,
+        errorDetails: errorInfo
+      }, error);
 
-      console.log(`💥 API failure #${newFailureCount}`);
+      setConnectionStatus('offline');
 
-      if (newFailureCount >= 2) {
-        setBypassApi(true);
-        toast("🏪 Switching to demo marketplace", {
-          icon: "✅",
-          duration: 3000
-        });
+      // Get a user-friendly error message
+      const userErrorMessage = getUserErrorMessage(error);
+      setApiError(userErrorMessage);
+      setProducts([]); // Clear products on error
+      
+      // Show user-friendly error message
+      if (error.name === 'AbortError') {
+        toast.error('⏱️ Request timeout - please try again');
+      } else if (error.message && error.message.includes('Network Error')) {
+        toast.error('🌐 Connection issue - please check your internet');
+      } else if (error.response?.status === 500) {
+        toast.error('🔧 Server error - our team has been notified');
+      } else if (error.response?.status === 404) {
+        toast.error('🔍 API endpoint not found');
       } else {
-        toast("🔄 Loading demo products", {
-          icon: "🔄",
-          duration: 2000
-        });
+        toast.error('❌ Unable to load products - please try again');
       }
 
-      // Load local products immediately
-      const localProducts = getGuaranteedProducts();
-      setProducts(localProducts);
-      setPagination({
-        page: page,
-        limit: pagination.limit,
-        total: localProducts.length,
-        totalPages: Math.ceil(localProducts.length / pagination.limit)
-      });
     } finally {
       setLoading(false);
     }
   };
 
-  // Fetch categories and counties with immediate fallback
+  // Fetch metadata with error handling
   const fetchMetadata = async () => {
-    // Always set fallback data immediately
-    const fallbackCategories = ['Vegetables', 'Root Vegetables', 'Leafy Greens', 'Fruits'];
+    logger.debug('MARKETPLACE', 'Fetching metadata (categories and counties)');
+
+    // Set fallback data immediately
+    const fallbackCategories = ['Vegetables', 'Root Vegetables', 'Leafy Greens', 'Fruits', 'Grains', 'Legumes'];
     const fallbackCounties = ['Nairobi', 'Nakuru', 'Meru', 'Nyeri', 'Kiambu', 'Kisumu', 'Mombasa', 'Eldoret'];
 
     setCategories(fallbackCategories);
     setCounties(fallbackCounties);
 
-    // Skip API call if circuit breaker is active
-    if (bypassApi) {
-      console.log("🔄 Skipping metadata API call - circuit breaker active");
-      return;
-    }
-
     try {
-      console.log("🔍 TRYING METADATA API");
-
-      const [categoriesData, countiesData] = await Promise.all([
+      const [categoriesResponse, countiesResponse] = await Promise.allSettled([
         apiService.getCategories(),
         apiService.getCounties(),
       ]);
 
-      console.log("✅ METADATA SUCCESS");
-      setCategories(categoriesData.categories || categoriesData || fallbackCategories);
-      setCounties(countiesData.counties || countiesData || fallbackCounties);
+      if (categoriesResponse.status === 'fulfilled') {
+        const cats = categoriesResponse.value.categories || categoriesResponse.value || fallbackCategories;
+        setCategories(cats);
+        logger.info('MARKETPLACE', 'Categories loaded from API', { count: cats.length });
+      } else {
+        logger.warn('MARKETPLACE', 'Failed to load categories from API', {
+          error: categoriesResponse.reason?.message
+        }, categoriesResponse.reason);
+      }
+
+      if (countiesResponse.status === 'fulfilled') {
+        const cos = countiesResponse.value.counties || countiesResponse.value || fallbackCounties;
+        setCounties(cos);
+        logger.info('MARKETPLACE', 'Counties loaded from API', { count: cos.length });
+      } else {
+        logger.warn('MARKETPLACE', 'Failed to load counties from API', {
+          error: countiesResponse.reason?.message
+        }, countiesResponse.reason);
+      }
+
     } catch (error) {
-      console.log("❌ Metadata API failed - using fallbacks");
-      // Fallbacks already set above
+      logger.error('MARKETPLACE', 'Metadata fetch failed completely', {}, error);
     }
   };
 
+  // Initialize page
   useEffect(() => {
-    fetchMetadata();
+    const initializePage = async () => {
+      logger.info('MARKETPLACE', 'Initializing marketplace page');
+      
+      await checkApiConnection();
+      await fetchMetadata();
+    };
 
-    // Show marketplace ready notice if starting in bypass mode
-    if (bypassApi) {
-      toast("🏪 Marketplace ready with premium products", {
-        icon: "✅",
-        duration: 3000
-      });
-    }
+    initializePage();
   }, []);
 
+  // Fetch products when filters change
   useEffect(() => {
     fetchProducts(1);
   }, [filters]);
 
   const handleFilterChange = (key: keyof Filters, value: string | boolean) => {
+    logger.logUserAction('FILTER_CHANGE', { filterKey: key, filterValue: value });
+    
     setFilters((prev) => ({
       ...prev,
       [key]: value,
@@ -398,16 +350,35 @@ export default function MarketplacePage() {
 
   const handleAddToCart = (product: Product) => {
     try {
-      // Allow all users (including guests) to add to cart
+      logger.logUserAction('ADD_TO_CART', {
+        productId: product.id,
+        productName: product.name,
+        price: product.pricePerUnit || product.price_per_unit,
+        isAuthenticated
+      });
+
       addToCart(product, 1);
       toast.success(`Added ${product.name} to cart`);
-    } catch (error) {
-      console.error("Failed to add to cart:", error);
+      
+      logger.info('CART', 'Product added to cart successfully', {
+        productId: product.id,
+        productName: product.name
+      });
+    } catch (error: any) {
+      const errorInfo = serializeError(error);
+      const logMessage = getLogErrorMessage(error, 'Failed to add product to cart');
+
+      logger.error('CART', logMessage, {
+        productId: product.id,
+        errorDetails: errorInfo
+      }, error);
       toast.error("Failed to add item to cart");
     }
   };
 
   const clearFilters = () => {
+    logger.logUserAction('CLEAR_FILTERS');
+    
     setFilters({
       category: "",
       county: "",
@@ -426,16 +397,54 @@ export default function MarketplacePage() {
     }).format(price);
   };
 
+  const getConnectionIcon = () => {
+    switch (connectionStatus) {
+      case 'online':
+        return <Wifi className="w-4 h-4 text-green-500" />;
+      case 'offline':
+        return <WifiOff className="w-4 h-4 text-red-500" />;
+      default:
+        return <div className="w-4 h-4 animate-pulse bg-yellow-500 rounded-full" />;
+    }
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
+      {/* Header with Connection Status */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">
-          Fresh Marketplace
-        </h1>
-        <p className="text-gray-600">
-          Discover fresh produce directly from local farmers
-        </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              Fresh Marketplace
+            </h1>
+            <p className="text-gray-600">
+              Discover fresh produce directly from local farmers
+            </p>
+          </div>
+          
+          <div className="flex items-center space-x-2 text-sm">
+            {getConnectionIcon()}
+            <span className={`font-medium ${
+              connectionStatus === 'online' ? 'text-green-600' : 
+              connectionStatus === 'offline' ? 'text-red-600' : 'text-yellow-600'
+            }`}>
+              {connectionStatus === 'online' ? 'Connected' : 
+               connectionStatus === 'offline' ? 'Offline' : 'Connecting...'}
+            </span>
+          </div>
+        </div>
+
+        {/* API Error Banner */}
+        {apiError && (
+          <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-4">
+            <div className="flex items-center">
+              <AlertCircle className="w-5 h-5 text-red-400 mr-2" />
+              <div className="text-red-700">
+                <strong>Connection Error:</strong> {apiError}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Search and Filter Controls */}
@@ -608,14 +617,27 @@ export default function MarketplacePage() {
             No products found
           </h3>
           <p className="text-gray-600 mb-6">
-            Try adjusting your search or filter criteria
+            {apiError 
+              ? "Unable to connect to the server. Please check your connection and try again."
+              : "Try adjusting your search or filter criteria"
+            }
           </p>
-          <button
-            onClick={clearFilters}
-            className="bg-primary-600 text-white px-6 py-3 rounded-lg hover:bg-primary-700 transition-colors"
-          >
-            Clear Filters
-          </button>
+          <div className="space-x-4">
+            <button
+              onClick={clearFilters}
+              className="bg-primary-600 text-white px-6 py-3 rounded-lg hover:bg-primary-700 transition-colors"
+            >
+              Clear Filters
+            </button>
+            {apiError && (
+              <button
+                onClick={() => fetchProducts(1)}
+                className="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors"
+              >
+                Retry Connection
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -732,6 +754,7 @@ export default function MarketplacePage() {
                       <Link
                         to={`/marketplace/product/${product.id}`}
                         className="bg-gray-100 text-gray-700 px-2 py-2 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium flex items-center"
+                        onClick={() => logger.logUserAction('VIEW_PRODUCT_DETAILS', { productId: product.id })}
                       >
                         <Eye className="w-4 h-4" />
                       </Link>
@@ -762,7 +785,7 @@ export default function MarketplacePage() {
       )}
 
       {/* Pagination */}
-      {pagination.totalPages > 1 && (
+      {pagination.totalPages > 1 && !loading && (
         <div className="mt-8 flex justify-center">
           <div className="flex space-x-1">
             <button

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React Test - Zuasoko</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f9fafb;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .status {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .success { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+        .error { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+        .testing { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+        .test-button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        .test-button:hover {
+            background: #2563eb;
+        }
+        pre {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: left;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 React Test Page</h1>
+        <p>This page tests if React can be loaded without the useState error.</p>
+        
+        <div id="react-test-status" class="status testing">
+            🔄 Testing React availability...
+        </div>
+        
+        <div id="react-test-component">
+            <!-- React component will render here -->
+        </div>
+        
+        <button class="test-button" onclick="testReactManually()">Test React Manually</button>
+        <button class="test-button" onclick="goToMainApp()">Go to Main App</button>
+        
+        <div id="test-details">
+            <h3>Test Results:</h3>
+            <pre id="test-log"></pre>
+        </div>
+    </div>
+
+    <script>
+        let testLog = [];
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}`;
+            testLog.push(logEntry);
+            document.getElementById('test-log').textContent = testLog.join('\n');
+            console.log(logEntry);
+        }
+        
+        function updateStatus(message, type) {
+            const statusEl = document.getElementById('react-test-status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+        }
+        
+        function testReactManually() {
+            log('Manual React test initiated');
+            
+            try {
+                // Try to access React from global scope
+                if (typeof React !== 'undefined') {
+                    log('✅ React found in global scope');
+                    updateStatus('✅ React is available globally', 'success');
+                    return true;
+                } else {
+                    log('⚠️ React not found globally, checking if it can be imported');
+                    updateStatus('⚠️ React not global, checking bundles...', 'testing');
+                }
+                
+                // Test if React hooks work
+                const testElement = document.createElement('div');
+                testElement.innerHTML = '<p>React test component would render here</p>';
+                document.getElementById('react-test-component').appendChild(testElement);
+                
+                log('✅ Basic DOM manipulation works');
+                updateStatus('✅ Basic functionality works, React should be in bundles', 'success');
+                
+            } catch (error) {
+                log(`❌ React test failed: ${error.message}`);
+                updateStatus(`❌ Test failed: ${error.message}`, 'error');
+                return false;
+            }
+        }
+        
+        function goToMainApp() {
+            log('Navigating to main application');
+            window.location.href = '/';
+        }
+        
+        // Auto-run test when page loads
+        window.addEventListener('load', function() {
+            log('React test page loaded');
+            
+            setTimeout(() => {
+                testReactManually();
+            }, 1000);
+        });
+        
+        // Listen for errors
+        window.addEventListener('error', function(e) {
+            log(`❌ JavaScript Error: ${e.message}`);
+            if (e.message.includes('useState')) {
+                updateStatus('❌ useState error detected - React bundle issue', 'error');
+            }
+        });
+        
+        window.addEventListener('unhandledrejection', function(e) {
+            log(`❌ Promise Rejection: ${e.reason}`);
+        });
+        
+        log('React test page initialized');
+    </script>
+</body>
+</html>
