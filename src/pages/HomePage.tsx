@@ -148,46 +148,6 @@ export default function HomePage() {
               )}
             </div>
 
-            {/* Demo Credentials Section */}
-            {!isAuthenticated && (
-              <div className="max-w-2xl mx-auto">
-                <button
-                  onClick={() => setShowDemoCredentials(!showDemoCredentials)}
-                  className="flex items-center justify-center gap-2 mx-auto text-sm text-gray-600 hover:text-gray-800 transition-colors"
-                >
-                  <Key className="w-4 h-4" />
-                  <span>View Demo Credentials</span>
-                  {showDemoCredentials ? (
-                    <ChevronUp className="w-4 h-4" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4" />
-                  )}
-                </button>
-
-                {showDemoCredentials && (
-                  <div className="mt-4 p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
-                    <h3 className="text-sm font-semibold text-gray-900 mb-3 text-center">
-                      Admin Access
-                    </h3>
-                    <div className="text-center">
-                      <div className="text-xs text-gray-600 mb-2">
-                        Admin Phone: <span className="font-mono font-semibold">+254722241745</span>
-                      </div>
-                      <div className="text-xs text-gray-600 mb-3">
-                        Password: <span className="font-mono font-semibold">password123</span>
-                      </div>
-                      <Link
-                        to="/login"
-                        className="inline-flex items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium"
-                      >
-                        <Shield className="w-3 h-3" />
-                        Login to admin account
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         </div>
       </section>
