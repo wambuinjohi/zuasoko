@@ -338,12 +338,28 @@ app.post('/api/auth/login', async (req, res) => {
   const { phone, password } = req.body;
 
   writeLog('INFO', 'API_AUTH_LOGIN', 'Login attempted', {
-    phone: phone?.substring(0, 5) + '***'
+    phone: phone?.substring(0, 5) + '***',
+    receivedPhone: phone,
+    receivedPassword: password ? 'present' : 'missing'
   });
 
   try {
+    // Debug: Check what we're working with
+    writeLog('DEBUG', 'API_AUTH_LOGIN', 'Authentication data', {
+      phone: phone,
+      phoneType: typeof phone,
+      passwordProvided: !!password,
+      passwordLength: password?.length
+    });
+
     // Authenticate user against database
     const user = await authenticateUser(phone, password);
+
+    writeLog('DEBUG', 'API_AUTH_LOGIN', 'Database authentication result', {
+      userFound: !!user,
+      userId: user?.id,
+      userRole: user?.role
+    });
 
     if (user) {
       const token = `api_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -382,6 +398,7 @@ app.post('/api/auth/login', async (req, res) => {
   } catch (error) {
     writeLog('ERROR', 'API_AUTH_LOGIN', 'Authentication error', {
       error: error.message,
+      stack: error.stack,
       phone: phone?.substring(0, 5) + '***'
     });
 
