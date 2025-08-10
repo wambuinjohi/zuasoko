@@ -4,7 +4,7 @@ import {
   Users,
   CreditCard,
   Bell,
-  Shield,
+  ShieldCheck,
   Database,
   Mail,
   Globe,
@@ -162,7 +162,7 @@ export default function AdminSettingsPage() {
     { id: "payments", label: "Payments", icon: CreditCard },
     { id: "fees", label: "Registration Fees", icon: DollarSign },
     { id: "notifications", label: "Notifications", icon: Bell },
-    { id: "security", label: "Security", icon: Shield },
+    { id: "security", label: "Security", icon: ShieldCheck },
     { id: "features", label: "Features", icon: Settings },
   ];
 
@@ -680,7 +680,7 @@ export default function AdminSettingsPage() {
               {activeTab === "security" && (
                 <div className="p-6">
                   <div className="flex items-center space-x-3 mb-6">
-                    <Shield className="w-6 h-6 text-green-600" />
+                    <ShieldCheck className="w-6 h-6 text-green-600" />
                     <h2 className="text-xl font-semibold text-gray-900">
                       Security Configuration
                     </h2>
